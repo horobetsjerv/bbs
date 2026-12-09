@@ -14,7 +14,7 @@ import {
 } from "../product/ProductPage";
 import MAccordion from "./Accordion";
 import MobileGallery from "./Gallery";
-import { ProjectPhotoGrid } from "../product/ProjectPhotos";
+import { ProductCover, ProjectPhotoGrid } from "../product/ProjectPhotos";
 import { MobileLandingSection } from "../catalog/LandingText";
 import {
   LEAD_ANCHOR,
@@ -111,8 +111,8 @@ export default function MobileProduct({
       <div className="w-full p-[16px]">
         <Breadcrumbs items={breadcrumb} tone="dark" wrap />
       </div>
-      {/* Товар: наверху одно фото-заставка, все фото — галереей ниже. */}
-      <MobileGallery images={item ? images : images.slice(0, 1)} title={title} />
+      {/* Товар: фото-заставка и до 5 превью под ней, клик — фото крупно. */}
+      {item ? <MobileGallery images={images} title={title} /> : <ProductCover images={images} title={title} compact />}
 
       <div className="contents" data-reveal>
         <MSection gap={16}>

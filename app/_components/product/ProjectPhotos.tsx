@@ -237,7 +237,7 @@ function Lightbox({
         if (e.key === "ArrowRight") go(1);
       }}
       onClick={close}
-      className="m-0 h-dvh max-h-none w-screen max-w-none bg-transparent p-0 opacity-0 transition-opacity duration-200 ease-out backdrop:bg-black/95 data-[state=open]:opacity-100 motion-reduce:transition-none"
+      className="m-0 h-dvh max-h-none w-screen max-w-none bg-transparent p-0 opacity-0 transition-opacity duration-200 ease-out backdrop:bg-black/75 data-[state=open]:opacity-100 motion-reduce:transition-none"
     >
       {index !== null && (
         <div className="relative size-full">
@@ -324,6 +324,74 @@ export function ProjectSlider({ images, compact = false }: { images: GalleryImag
         </>
       )}
       <Lightbox images={images} index={zoom} onIndex={setZoom} onClose={closeZoom} />
+    </div>
+  );
+}
+
+const COVER_THUMBS = 5;
+
+/**
+ * Фото товара: заставка + до пяти превью под ней. Превью меняет заставку,
+ * клик по заставке — фото крупно (lightbox, листаются все фото).
+ * compact — мобильная: фото на всю ширину 336px, превью с полями 16px.
+ */
+export function ProductCover({
+  images,
+  title,
+  compact = false,
+}: {
+  images: GalleryImage[];
+  title: string;
+  compact?: boolean;
+}) {
+  const [active, setActive] = useState(0);
+  const [zoom, setZoom] = useState<number | null>(null);
+  const closeZoom = useCallback(() => setZoom(null), []);
+  const n = images.length;
+  if (!n) return <div className={`shrink-0 bg-[#d9d9d9] ${compact ? "h-[336px] w-full" : "h-[398px] w-[548px]"}`} />;
+  const withAlt = images.map((img) => ({ ...img, alt: img.alt || title }));
+  return (
+    <div className={`flex shrink-0 flex-col ${compact ? "w-full gap-[8px]" : "w-[548px] gap-[12px]"}`}>
+      <button
+        type="button"
+        aria-label={`Відкрити фото ${active + 1} з ${n} крупно`}
+        onClick={() => setZoom(active)}
+        className={`relative block w-full cursor-zoom-in overflow-hidden bg-[#d9d9d9] ${compact ? "h-[336px]" : "h-[398px]"}`}
+      >
+        <PhotoStack
+          images={withAlt}
+          active={active}
+          sizes={compact ? "100vw" : "548px"}
+          fit="cover"
+          box={compact ? [375, 336] : [548, 398]}
+          priority
+        />
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-0 z-[3]"
+          style={{ boxShadow: "inset 0 0 0 1px var(--color-light-gray)" }}
+        />
+      </button>
+      {n > 1 && (
+        <ul className={`grid grid-cols-5 ${compact ? "gap-[8px] px-[16px]" : "gap-[12px]"}`}>
+          {withAlt.slice(0, COVER_THUMBS).map((img, i) => (
+            <li key={img.full + i}>
+              <button
+                type="button"
+                aria-label={`Фото ${i + 1}`}
+                aria-current={i === active}
+                onClick={() => setActive(i)}
+                className={`relative block aspect-square w-full cursor-pointer overflow-hidden bg-light-gray ${
+                  i === active ? "outline-2 -outline-offset-2 outline-blue" : ""
+                }`}
+              >
+                <Photo img={img} sizes="100px" fit="cover" box={[100, 100]} />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <Lightbox images={withAlt} index={zoom} onIndex={setZoom} onClose={closeZoom} />
     </div>
   );
 }

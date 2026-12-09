@@ -13,8 +13,8 @@ import { hrefProps } from "@/app/_lib/links";
 import { CatalogCard, ProjectCard, applicationSelection } from "../bbs/cards";
 import { Breadcrumbs, H2_SB, H3_L, H4_L, HOVER_EASE, Heading, Icon, LINE_FILL, MOB_L, MOB_SB, OutlineBtn, PrimaryBtn, TextLink, inset } from "../bbs/ui";
 import ProductDetails from "./ProductDetails";
-import ProductGallery, { type GalleryImage } from "./ProductGallery";
-import { ProjectPhotoGrid, ProjectSlider } from "./ProjectPhotos";
+import type { GalleryImage } from "./ProductGallery";
+import { ProductCover, ProjectPhotoGrid, ProjectSlider } from "./ProjectPhotos";
 import { LandingSectionView } from "../catalog/LandingText";
 import MobileProduct from "../mobile/Product";
 import JsonLd from "../seo/JsonLd";
@@ -314,9 +314,8 @@ export default function ProductPage(props: ProductPageProps) {
             <div className="flex w-full flex-col items-start gap-[24px]">
               {/* items-start: колонка характеристик бывает выше галереи — фото остаётся наверху. */}
               <div className="flex w-full items-start gap-[24px]">
-                {/* Галерея: превью лежат поверх фото на y 298. */}
-                {/* Наверху одно фото-заставка; все фото — галереей ниже (просьба клиента). */}
-                <ProductGallery images={images.slice(0, 1)} title={title} thumbsTop={298} />
+                {/* Фото-заставка, под ней до 5 превью; клик — фото крупно. */}
+                <ProductCover images={images} title={title} />
 
                 {/* Характеристики: 453px, строки «название / значение». */}
                 <div className="flex w-[453px] shrink-0 flex-col items-start gap-[24px]">
