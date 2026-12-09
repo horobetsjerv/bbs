@@ -85,7 +85,9 @@ export default function SectionsMenu({ sections }: { sections: MenuSection[] }) 
               // Закрытые разделы не ловят курсор и не попадают в Tab, пока гаснут.
               inert={!open}
               className={`col-start-1 row-start-1 grid transition-[grid-template-rows,opacity,visibility] duration-250 ease-out motion-reduce:transition-[opacity,visibility] ${
-                open ? "visible grid-rows-[1fr] opacity-100" : "pointer-events-none invisible grid-rows-[0fr] opacity-0"
+                // Открытый — без «visible»: иначе он перебивает скрытие закрытой
+                // панели шапки и ловит курсор под шапкой (меню открывалось само).
+                open ? "grid-rows-[1fr] opacity-100" : "pointer-events-none invisible grid-rows-[0fr] opacity-0"
               }`}
             >
               <div className="min-h-0 overflow-hidden pl-[32px] shadow-[inset_2px_0_0_var(--color-blue)]">
