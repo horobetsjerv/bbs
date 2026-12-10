@@ -12,6 +12,7 @@ import { ProjectCard } from "./cards";
 import { NAVIGATION } from "./Footer";
 import HeaderMenu from "./HeaderMenu";
 import Logo from "./Logo";
+import { HeaderSearch, MobileSavedIcons, TopBar } from "./SavedBar";
 import NavMenus from "./NavMenus";
 import SectionsMenu from "./SectionsMenu";
 import { H4_BTN, H4_L, HOVER_EASE, Icon, OutlineBtn, PrimaryBtn, SwapIcon } from "./ui";
@@ -62,11 +63,14 @@ const ABOUT: MenuLinkData[] = [
  */
 export default function Header({
   phones,
+  address,
   telegram,
   projects = [],
   mobile = false,
 }: {
   phones: string[];
+  /** Адрес шоуруму — в синей полосе над шапкой. */
+  address: string;
   telegram: string | null;
   /** Последние проекты для «Готові роботи» (на странице 500 — пусто). */
   projects?: ProjectCardData[];
@@ -74,7 +78,9 @@ export default function Header({
 }) {
   return (
     <>
-      <DesktopHeader phone={phones[0]} projects={projects} className={mobile ? "max-xl:hidden" : ""} />
+      {/* Полоса над шапкой: адрес, телефон, обране, кошик. */}
+      <TopBar phone={phones[0]} address={address} className={mobile ? "max-xl:hidden" : ""} />
+      <DesktopHeader projects={projects} className={mobile ? "max-xl:hidden" : ""} />
       {mobile && <MobileHeader phone={phones[0]} telegram={telegram} />}
     </>
   );
@@ -97,11 +103,9 @@ const HEADER_OPEN =
   "transition-[background-color,box-shadow] delay-150 duration-200 ease-out has-[[data-menu][data-open]]:bg-white has-[[data-menu][data-open]]:shadow-none has-[[data-menu][data-open]]:delay-0 has-[[data-menu]_:focus-visible]:bg-white has-[[data-menu]_:focus-visible]:shadow-none has-[[data-menu]_:focus-visible]:delay-0";
 
 function DesktopHeader({
-  phone,
   projects,
   className,
 }: {
-  phone: string;
   projects: ProjectCardData[];
   className: string;
 }) {
@@ -217,18 +221,8 @@ function DesktopHeader({
                 </div>
               );
             })}
-            <a
-              href={telHref(phone)}
-              // Hover — как у пунктов меню: текст краснеет. Рамка — только
-              // фокус с клавиатуры (focus-visible), после клика мышью её нет.
-              className="group flex shrink-0 items-center justify-center px-[8px] py-[14px] outline-none focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-solid focus-visible:outline-blue"
-            >
-              <span
-                className={`text-trim whitespace-nowrap ${H4_BTN} text-blue transition-colors ${HOVER_EASE} group-hover:text-red`}
-              >
-                {phone}
-              </span>
-            </a>
+            {/* Телефон — в синей полосе сверху; здесь лупа поиска. */}
+            <HeaderSearch />
             {/* Форма заявки — на главной (LeadForm). */}
             <PrimaryBtn href="/#lead-form" py={14} className="px-[16px]!">
               Залишити заявку
@@ -388,6 +382,7 @@ function MobileHeader({ phone, telegram }: { phone: string; telegram: string | n
           <span className="block leading-[11px]">SURFACE</span>
         </span>
       </Link>
+      <MobileSavedIcons />
       <HeaderMenu
         brands={items.filter((l) => MENU_BRANDS[l.label]).map((l) => ({ ...l, ...MENU_BRANDS[l.label] }))}
         links={items.filter((l) => !MENU_BRANDS[l.label])}

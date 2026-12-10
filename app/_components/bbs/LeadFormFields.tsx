@@ -295,9 +295,12 @@ const THANKS_MS = 5000;
 export default function LeadFormFields({
   preset,
   compact = false,
+  onSuccess,
 }: {
   preset: LeadPreset;
   compact?: boolean;
+  /** Заявка принята (кошик после отправки очищается). */
+  onSuccess?: () => void;
 }) {
   const [round, setRound] = useState(0);
   const [thanks, setThanks] = useState(false);
@@ -327,6 +330,7 @@ export default function LeadFormFields({
           preset={preset}
           compact={compact}
           onSent={() => {
+            onSuccess?.();
             setThanks(true);
             setRound((r) => r + 1);
           }}
