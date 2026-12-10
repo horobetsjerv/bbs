@@ -12,7 +12,6 @@ import {
 
 import { imgSrc } from "@/app/_lib/img";
 import {
-  BAR_VISIBLE,
   OPEN_SAVED,
   addSaved,
   clearSaved,
@@ -357,49 +356,6 @@ export function AddToCartButton({
 const SWAP =
   "transition-[opacity,translate,scale] duration-300 ease-out motion-reduce:transition-none";
 
-/** Счётчик на кнопке виджета; при росте коротко подпрыгивает. */
-function useBump(count: number) {
-  const prev = useRef(count);
-  const [bump, setBump] = useState(false);
-  useEffect(() => {
-    if (count > prev.current) {
-      setBump(true);
-      const t = setTimeout(() => setBump(false), 300);
-      prev.current = count;
-      return () => clearTimeout(t);
-    }
-    prev.current = count;
-  }, [count]);
-  return bump;
-}
-
-function WidgetButton({
-  label,
-  count,
-  onClick,
-  children,
-}: {
-  label: string;
-  count: number;
-  onClick: () => void;
-  children: React.ReactNode;
-}) {
-  const bump = useBump(count);
-  return (
-    <button
-      type="button"
-      aria-label={`${label}: ${count}`}
-      onClick={onClick}
-      className={`relative flex cursor-pointer items-center gap-[0.5em] px-[1em] py-[0.75em] text-ink transition-[color,scale] duration-300 ease-out hover:text-red focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue motion-reduce:transition-none ${
-        bump ? "scale-110" : "scale-100"
-      }`}
-    >
-      {children}
-      <span className={`text-trim ${MOB_SB} tabular-nums`}>{count}</span>
-    </button>
-  );
-}
-
 function Row({
   item,
   list,
@@ -507,31 +463,13 @@ function cartMessage(cart: SavedItem[]) {
   return `Товари з кошика (${cart.length}):\n${lines.join("\n")}`;
 }
 
-/** Виджет справа внизу и панель «Обране / Кошик». Один на сайт (SiteShell). */
+/** Панель «Обране / Кошик»: открывается из шапки (openSaved). Один на сайт (SiteShell). */
 export default function SavedWidget() {
   const saved = useSaved();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [tab, setTab] = useState<SavedList>("cart");
   const [shown, setShown] = useState(false);
   const [sent, setSent] = useState(false);
-  // Строки под шапкой (десктоп / мобилка), которые сейчас на экране.
-  const [bars, setBars] = useState<ReadonlySet<string>>(() => new Set());
-  useEffect(() => {
-    const onBar = (e: Event) => {
-      const { id, visible } = (
-        e as CustomEvent<{ id: string; visible: boolean }>
-      ).detail;
-      setBars((prev) => {
-        if (prev.has(id) === visible) return prev;
-        const next = new Set(prev);
-        if (visible) next.add(id);
-        else next.delete(id);
-        return next;
-      });
-    };
-    window.addEventListener(BAR_VISIBLE, onBar);
-    return () => window.removeEventListener(BAR_VISIBLE, onBar);
-  }, []);
   const liked = saved.liked.length;
   const cart = saved.cart.length;
 
@@ -570,7 +508,6 @@ export default function SavedWidget() {
   }, [open]);
 
   const items = saved[tab];
-  const visible = liked + cart > 0 && bars.size === 0;
   const tabBtn = (list: SavedList, label: string, count: number) => (
     <button
       type="button"
@@ -590,31 +527,6 @@ export default function SavedWidget() {
 
   return (
     <>
-      {/* Появляется после первого сердечка или «Купити»: подъезжает снизу. */}
-      <div
-        className={`fixed right-[24px] bottom-[24px] z-40 flex items-center bg-white shadow-[0_12px_40px_rgb(0_0_0/0.12),0_2px_8px_rgb(0_0_0/0.06)] transition-[opacity,translate] duration-300 ease-out max-md:right-[16px] max-md:bottom-[16px] motion-reduce:transition-none ${
-          visible
-            ? "translate-y-0 opacity-100"
-            : "pointer-events-none translate-y-[24px] opacity-0"
-        }`}
-        inert={!visible}
-      >
-        <WidgetButton
-          label="Обране"
-          count={liked}
-          onClick={() => open("liked")}
-        >
-          <HeartIcon
-            filled={liked > 0}
-            className={`size-[20px] ${liked > 0 ? "text-red" : ""}`}
-          />
-        </WidgetButton>
-        <span aria-hidden className="h-[1.5em] w-px bg-light-gray" />
-        <WidgetButton label="Кошик" count={cart} onClick={() => open("cart")}>
-          <CartIcon />
-        </WidgetButton>
-      </div>
-
       <dialog
         ref={dialogRef}
         aria-label="Обране та кошик"
