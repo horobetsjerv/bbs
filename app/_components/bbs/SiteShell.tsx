@@ -6,6 +6,7 @@ import type { ProjectCardData } from "@/app/_lib/content";
 import Header from "./Header";
 import Footer from "./Footer";
 import Reveal from "./Reveal";
+import SavedWidget from "./Saved";
 import LeadModal from "./LeadModal";
 import DataHrefLinks from "./DataHrefLinks";
 import Preloader from "./Preloader";
@@ -65,6 +66,7 @@ export default function SiteShell({
       {preloader && <Preloader />}
       <Header
         phones={settings.phones}
+        address={settings.address}
         telegram={settings.socials.telegram}
         projects={projects}
         mobile={!!mobile}
@@ -83,6 +85,8 @@ export default function SiteShell({
       <Reveal />
       {/* Кнопки заявки открывают форму поверх страницы. */}
       <LeadModal />
+      {/* Обране и кошик: виджет справа внизу. */}
+      <SavedWidget />
       {/* Ссылки с параметрами без href (SEO): переход по data-href. */}
       <DataHrefLinks />
     </div>

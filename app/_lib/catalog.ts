@@ -1179,3 +1179,63 @@ export async function getTopCollections(brand: string, limit = 4) {
       };
     });
 }
+
+/* ---------- Поиск в строке под шапкой ---------- */
+
+/** Группы фильтров, которые предлагает поиск («білий» → Колір: Білий). */
+const SEARCH_FACETS: { key: FilterKey; label: string }[] = [
+  { key: "type", label: "Тип" },
+  { key: "brand", label: "Бренд" },
+  { key: "collection", label: "Колекція" },
+  { key: "color", label: "Колір" },
+  { key: "design", label: "Дизайн" },
+  { key: "surface", label: "Фактура" },
+];
+
+const norm = (s: string) => s.toLowerCase().replace(/[’ʼ`]/g, "'").replace(/ё/g, "е");
+
+/**
+ * Подсказки поиска: товары, где каждое слово запроса есть в названии,
+ * бренде, коллекции, артикуле, цвете, дизайне или фактуре, и подходящие
+ * фильтры каталога (ссылкой на подборку).
+ */
+export async function searchCatalog(query: string, limit = 6) {
+  const words = norm(query).split(/\s+/).filter((w) => w.length > 0);
+  if (!words.length || norm(query).trim().length < 2) return { products: [], filters: [], total: 0 };
+  const all = await loadMaterials();
+
+  const found = all.filter((m) => {
+    const hay = norm(
+      [
+        m.name,
+        m.article,
+        m.brand.name,
+        m.collection?.name ?? "",
+        ...SEARCH_FACETS.flatMap(({ key }) => m.facets[key].map((o) => o.label)),
+      ].join(" "),
+    );
+    return words.every((w) => hay.includes(w));
+  });
+  found.sort(byPopular);
+
+  const filters = new Map<string, { label: string; group: string; href: string; hex?: string | null }>();
+  for (const { key, label: group } of SEARCH_FACETS)
+    for (const m of all)
+      for (const o of m.facets[key]) {
+        const id = `${key}:${o.slug}`;
+        if (filters.has(id) || !words.every((w) => norm(o.label).includes(w))) continue;
+        filters.set(id, { label: o.label, group, href: catalogHref({ [key]: [o.slug] }), hex: o.hex });
+      }
+
+  return {
+    total: found.length,
+    filters: [...filters.values()].slice(0, 4),
+    products: found.slice(0, limit).map((m) => ({
+      href: m.href,
+      name: m.name,
+      brand: m.brand.name,
+      subtitle: [m.collection?.name, m.facets.color.map((c) => c.label).join(", ")].filter(Boolean).join(" / "),
+      image: imageUrl(m.image, 200),
+    })),
+  };
+}
