@@ -6,7 +6,6 @@ import { hrefProps } from "@/app/_lib/links";
 
 import { CAPTION, CARD_HOVER, CARD_IMG, H3_L, H3_SB, H4_L, HOVER_EASE, MOB_SB, ONE_LINE, SwapIcon, TextLink } from "./ui";
 import { imgSrc } from "@/app/_lib/img";
-import { LikeButton } from "./Saved";
 
 /** Card (декор): 262 × 374, фото 304, подписи H3 sb / H3 l, pb 8. */
 export function DecorCard({
@@ -73,37 +72,30 @@ export function CatalogCard({
   /** alt фото: тип, бренд, коллекция и название (decorAlt в catalog.ts). */
   alt?: string;
 }) {
-  // Сердечко — рядом со ссылкой, не внутри (кнопка в <a> — невалидно).
   return (
-    <div className="relative w-[262px] shrink-0">
-      <a
-        href={href}
-        className={`flex w-full flex-col items-center gap-[24px] bg-white pb-[8px] ${CARD_HOVER}`}
-      >
-        <div className="relative h-[304px] w-full shrink-0 overflow-hidden bbs-skeleton">
-          {image && (
-            <img
-              {...imgSrc(image, 262, 304)}
-              alt={alt ?? name}
-              loading="lazy"
-              width={262}
-              height={304}
-              className={`absolute inset-0 size-full max-w-none object-cover ${CARD_IMG}`}
-            />
-          )}
-        </div>
-        {/* Название и коллекция капсом — так в макете (AVORIO / BLEND). */}
-        <div className="flex w-full flex-col items-start gap-[8px] px-[16px] text-ink">
-          <p className={`text-trim w-full uppercase ${H3_SB}`}>{name}</p>
-          <p className={`text-trim w-full uppercase ${H3_L}`}>{collection}</p>
-          <p className={`text-trim w-full ${H4_L}`}>{texture}</p>
-        </div>
-      </a>
-      <LikeButton
-        item={{ href, title: name, subtitle: collection, image }}
-        className="absolute top-[12px] right-[12px]"
-      />
-    </div>
+    <a
+      href={href}
+      className={`flex w-[262px] shrink-0 flex-col items-center gap-[24px] bg-white pb-[8px] ${CARD_HOVER}`}
+    >
+      <div className="relative h-[304px] w-full shrink-0 overflow-hidden bbs-skeleton">
+        {image && (
+          <img
+            {...imgSrc(image, 262, 304)}
+            alt={alt ?? name}
+            loading="lazy"
+            width={262}
+            height={304}
+            className={`absolute inset-0 size-full max-w-none object-cover ${CARD_IMG}`}
+          />
+        )}
+      </div>
+      {/* Название и коллекция капсом — так в макете (AVORIO / BLEND). */}
+      <div className="flex w-full flex-col items-start gap-[8px] px-[16px] text-ink">
+        <p className={`text-trim w-full uppercase ${H3_SB}`}>{name}</p>
+        <p className={`text-trim w-full uppercase ${H3_L}`}>{collection}</p>
+        <p className={`text-trim w-full ${H4_L}`}>{texture}</p>
+      </div>
+    </a>
   );
 }
 

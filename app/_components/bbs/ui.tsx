@@ -249,7 +249,6 @@ export function OutlineBtn({
   className = "",
   href = "#",
   newTab = false,
-  onClick,
 }: {
   children: React.ReactNode;
   icon?: string;
@@ -258,23 +257,13 @@ export function OutlineBtn({
   href?: string;
   /** Внешняя ссылка (карта и т. п.) — в новой вкладке. */
   newTab?: boolean;
-  /** Задан — рендерится кнопкой, а не ссылкой. */
-  onClick?: () => void;
 }) {
-  const cls = `${BTN_BASE} shrink-0 bg-white px-[24px] py-[14px] ${H4_BTN} text-blue shadow-[inset_0_0_0_1px_var(--color-blue)] ${HOVER_RED} hover:shadow-[inset_0_0_0_1px_var(--color-light-gray),var(--lift)] ${className}`;
-  if (onClick)
-    return (
-      <button type="button" onClick={onClick} className={cls}>
-        <span className="text-trim whitespace-nowrap">{children}</span>
-        <SwapIcon src={icon} hover={hoverIcon} />
-      </button>
-    );
   return (
     <a
       {...hrefProps(href)}
       target={newTab ? "_blank" : undefined}
       rel={newTab ? "noopener noreferrer" : undefined}
-      className={cls}
+      className={`${BTN_BASE} shrink-0 bg-white px-[24px] py-[14px] ${H4_BTN} text-blue shadow-[inset_0_0_0_1px_var(--color-blue)] ${HOVER_RED} hover:shadow-[inset_0_0_0_1px_var(--color-light-gray),var(--lift)] ${className}`}
     >
       <span className="text-trim whitespace-nowrap">{children}</span>
       <SwapIcon src={icon} hover={hoverIcon} />
@@ -293,7 +282,6 @@ export function PrimaryBtn({
   href,
   disabled,
   loading = false,
-  onClick,
 }: {
   children: React.ReactNode;
   icon?: string;
@@ -308,8 +296,6 @@ export function PrimaryBtn({
   disabled?: boolean;
   /** Идёт запрос — вместо иконки крутится индикатор. */
   loading?: boolean;
-  /** Только для кнопки (без href). */
-  onClick?: () => void;
 }) {
   const hover =
     hoverIcon ??
@@ -355,7 +341,6 @@ export function PrimaryBtn({
     <button
       type={type}
       disabled={disabled}
-      onClick={onClick}
       className={`${cls} disabled:cursor-wait disabled:opacity-60 disabled:hover:bg-blue disabled:hover:shadow-[inset_0_0_0_1px_var(--color-blue)]`}
     >
       {content}

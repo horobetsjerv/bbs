@@ -6,9 +6,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { H2_SB, Heading } from "../bbs/ui";
 import { imgSrc } from "@/app/_lib/img";
-import type { SavedItem } from "@/app/_lib/saved";
-
-import { LikeButton } from "../bbs/Saved";
 
 import type { GalleryImage } from "./ProductGallery";
 
@@ -342,13 +339,10 @@ export function ProductCover({
   images,
   title,
   compact = false,
-  like,
 }: {
   images: GalleryImage[];
   title: string;
   compact?: boolean;
-  /** Сердечко «в обране» в углу фото. */
-  like?: Omit<SavedItem, "href" | "image">;
 }) {
   const [active, setActive] = useState(0);
   const [zoom, setZoom] = useState<number | null>(null);
@@ -358,34 +352,26 @@ export function ProductCover({
   const withAlt = images.map((img) => ({ ...img, alt: img.alt || title }));
   return (
     <div className={`flex shrink-0 flex-col ${compact ? "w-full gap-[8px]" : "w-[548px] gap-[12px]"}`}>
-      <div className="relative">
-        <button
-          type="button"
-          aria-label={`Відкрити фото ${active + 1} з ${n} крупно`}
-          onClick={() => setZoom(active)}
-          className={`relative block w-full cursor-zoom-in overflow-hidden bg-[#d9d9d9] ${compact ? "h-[336px]" : "h-[398px]"}`}
-        >
-          <PhotoStack
-            images={withAlt}
-            active={active}
-            sizes={compact ? "100vw" : "548px"}
-            fit="cover"
-            box={compact ? [375, 336] : [548, 398]}
-            priority
-          />
-          <span
-            aria-hidden
-            className="pointer-events-none absolute inset-0 z-[3]"
-            style={{ boxShadow: "inset 0 0 0 1px var(--color-light-gray)" }}
-          />
-        </button>
-        {like && (
-          <LikeButton
-            item={{ ...like, image: images[0].thumb }}
-            className={`absolute ${compact ? "top-[12px] right-[12px]" : "top-[16px] right-[16px]"}`}
-          />
-        )}
-      </div>
+      <button
+        type="button"
+        aria-label={`Відкрити фото ${active + 1} з ${n} крупно`}
+        onClick={() => setZoom(active)}
+        className={`relative block w-full cursor-zoom-in overflow-hidden bg-[#d9d9d9] ${compact ? "h-[336px]" : "h-[398px]"}`}
+      >
+        <PhotoStack
+          images={withAlt}
+          active={active}
+          sizes={compact ? "100vw" : "548px"}
+          fit="cover"
+          box={compact ? [375, 336] : [548, 398]}
+          priority
+        />
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-0 z-[3]"
+          style={{ boxShadow: "inset 0 0 0 1px var(--color-light-gray)" }}
+        />
+      </button>
       {n > 1 && (
         <ul className={`grid grid-cols-5 ${compact ? "gap-[8px] px-[16px]" : "gap-[12px]"}`}>
           {withAlt.slice(0, COVER_THUMBS).map((img, i) => (

@@ -14,7 +14,6 @@ import {
 } from "../product/ProductPage";
 import MAccordion from "./Accordion";
 import MobileGallery from "./Gallery";
-import { AddToCartButton, BuyButton } from "../bbs/Saved";
 import { ProductCover, ProjectPhotoGrid } from "../product/ProjectPhotos";
 import { MobileLandingSection } from "../catalog/LandingText";
 import {
@@ -113,7 +112,7 @@ export default function MobileProduct({
         <Breadcrumbs items={breadcrumb} tone="dark" wrap />
       </div>
       {/* Товар: фото-заставка и до 5 превью под ней, клик — фото крупно. */}
-      {item ? <MobileGallery images={images} title={title} /> : <ProductCover images={images} title={title} compact like={{ title, materialId }} />}
+      {item ? <MobileGallery images={images} title={title} /> : <ProductCover images={images} title={title} compact />}
 
       <div className="contents" data-reveal>
         <MSection gap={16}>
@@ -146,12 +145,6 @@ export default function MobileProduct({
         </MSection>
 
         <div className="flex w-full flex-col items-start gap-[24px] px-[16px]">
-          {!item && (
-            <div className="grid w-full grid-cols-2 gap-[8px]">
-              <BuyButton item={{ title, image: images[0]?.thumb, materialId }} className="px-[12px]" />
-              <AddToCartButton item={{ title, image: images[0]?.thumb, materialId }} className="px-[12px]" />
-            </div>
-          )}
           {services.map((s) => (
             <a
               key={s.title}

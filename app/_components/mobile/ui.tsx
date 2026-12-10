@@ -8,7 +8,6 @@ import { Tag } from "../bbs/cards";
 import FaqDetails from "../bbs/FaqDetails";
 import { Breadcrumbs, CAPTION, CARD_HOVER_FLAT, CARD_IMG, H2_L, H2_MOB_SB, H2_SB, H3_L, H4_L, HOVER_EASE, Icon, LINE_BASE_BLUE, LINE_FILL, MOB_L, MOB_SB, ONE_LINE, OutlineBtn, PrimaryBtn, SwapIcon, TextLink, inset } from "../bbs/ui";
 import { imgSrc } from "@/app/_lib/img";
-import { LikeButton } from "../bbs/Saved";
 
 /** Форма заявки мобильной главной; десктопная (#lead-form) на мобиле скрыта. */
 export const LEAD_ANCHOR = "lead-form-m";
@@ -126,35 +125,30 @@ export function MDecorCard({
   /** Карточка сетки каталога: ширина колонки, пропорции 167.5 × 240. */
   fill?: boolean;
 }) {
-  // Сердечко — рядом со ссылкой, не внутри (кнопка в <a> — невалидно).
   return (
-    <div className={`relative shrink-0 snap-start ${fill ? "aspect-[167.5/240] w-full" : "h-[240px] w-[180px]"}`}>
-      <Link
-        href={href}
-        className={`flex size-full flex-col items-center gap-[12px] bg-white pb-[8px] ${CARD_HOVER_FLAT}`}
-      >
-        <div className="relative min-h-px w-full flex-1 overflow-hidden bbs-skeleton">
-          {image && (
-            <img
-              {...imgSrc(image, 180, 188)}
-              alt={alt ?? name}
-              loading="lazy"
-              width={180}
-              height={188}
-              className={`absolute inset-0 size-full max-w-none object-cover ${CARD_IMG}`}
-            />
-          )}
-        </div>
-        <div className="flex w-full flex-col items-start gap-[8px] px-[8px]">
-          <p className={`text-trim w-full ${MOB_SB} text-ink`}>{name}</p>
-          <p className={`text-trim w-full ${MOB_L} text-card-gray`}>{brand}</p>
-        </div>
-      </Link>
-      <LikeButton
-        item={{ href, title: name, subtitle: brand, image }}
-        className="absolute top-[8px] right-[8px] text-[14px]"
-      />
-    </div>
+    <Link
+      href={href}
+      className={`flex shrink-0 snap-start flex-col items-center gap-[12px] bg-white pb-[8px] ${CARD_HOVER_FLAT} ${
+        fill ? "aspect-[167.5/240] w-full" : "h-[240px] w-[180px]"
+      }`}
+    >
+      <div className="relative min-h-px w-full flex-1 overflow-hidden bbs-skeleton">
+        {image && (
+          <img
+            {...imgSrc(image, 180, 188)}
+            alt={alt ?? name}
+            loading="lazy"
+            width={180}
+            height={188}
+            className={`absolute inset-0 size-full max-w-none object-cover ${CARD_IMG}`}
+          />
+        )}
+      </div>
+      <div className="flex w-full flex-col items-start gap-[8px] px-[8px]">
+        <p className={`text-trim w-full ${MOB_SB} text-ink`}>{name}</p>
+        <p className={`text-trim w-full ${MOB_L} text-card-gray`}>{brand}</p>
+      </div>
+    </Link>
   );
 }
 

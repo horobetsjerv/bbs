@@ -14,7 +14,6 @@ import { CatalogCard, ProjectCard, applicationSelection } from "../bbs/cards";
 import { Breadcrumbs, H2_SB, H3_L, H4_L, HOVER_EASE, Heading, Icon, LINE_FILL, MOB_L, MOB_SB, OutlineBtn, PrimaryBtn, TextLink, inset } from "../bbs/ui";
 import ProductDetails from "./ProductDetails";
 import type { GalleryImage } from "./ProductGallery";
-import { AddToCartButton, BuyButton } from "../bbs/Saved";
 import { ProductCover, ProjectPhotoGrid, ProjectSlider } from "./ProjectPhotos";
 import { LandingSectionView } from "../catalog/LandingText";
 import MobileProduct from "../mobile/Product";
@@ -316,14 +315,7 @@ export default function ProductPage(props: ProductPageProps) {
               {/* items-start: колонка характеристик бывает выше галереи — фото остаётся наверху. */}
               <div className="flex w-full items-start gap-[24px]">
                 {/* Фото-заставка, под ней до 5 превью; клик — фото крупно. */}
-                {/* Фото, под ним «Купити» и «Додати в кошик» (просьба клиента). */}
-                <div className="flex w-[548px] shrink-0 flex-col gap-[24px]">
-                  <ProductCover images={images} title={title} like={{ title, materialId }} />
-                  <div className="grid grid-cols-2 gap-[16px]">
-                    <BuyButton item={{ title, image: images[0]?.thumb, materialId }} />
-                    <AddToCartButton item={{ title, image: images[0]?.thumb, materialId }} />
-                  </div>
-                </div>
+                <ProductCover images={images} title={title} />
 
                 {/* Характеристики: 453px, строки «название / значение». */}
                 <div className="flex w-[453px] shrink-0 flex-col items-start gap-[24px]">
