@@ -26,7 +26,7 @@ import {
   type LandingKey,
   type StoneType,
 } from "./catalog-url";
-import { LANDING_TEXTS, type LandingText } from "./catalog-texts";
+import { LANDING_TEXTS, LANDING_TITLES, type LandingText } from "./catalog-texts";
 
 /** Laminam — керамограніт, Vicostone — кварцовий камінь (ТЗ). */
 const BRAND_TYPE: Record<string, { slug: string; label: string }> = {
@@ -1079,7 +1079,7 @@ export async function getCatalogSeo({
   }
 
   return {
-    title: `${name} — ${tail} | BBS`,
+    title: (own && LANDING_TITLES[own]) || `${name} — ${tail} | BBS`,
     description: (() => {
       const full = `${name}${forUses}. ${DESCRIPTION_TAIL}`;
       const short = `${name}${forUses}. ${DESCRIPTION_TAIL_SHORT}`;

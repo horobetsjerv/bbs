@@ -53,6 +53,41 @@ export const TEXT_LINKS: { context: string; anchor: string; href: string }[] = [
   { context: "Vicostone — кварцовий агломерат із широким вибором кольорів і текстур", anchor: "Vicostone", href: "/vicostone/" },
 ];
 
+/**
+ * Title подборок «тип + дизайн / цвет» из таблицы «[BBS] Рекомендована структура»
+ * (зелёные ячейки): «[назва] – купити в Україні: ціни та каталог | BBS».
+ * Подборки без записи (размеры, прочие дизайны кварца) — по шаблону в getCatalogSeo.
+ * В таблице у коричневого кварца стоял адрес керамограніту — здесь своя подборка.
+ */
+const SHOP_TAIL = " – купити в Україні: ціни та каталог | BBS";
+export const LANDING_TITLES: Record<string, string> = {
+  "keramogranit-pid-marmur": `Керамограніт під мармур${SHOP_TAIL}`,
+  "keramogranit-pid-kamin": `Керамограніт під камінь${SHOP_TAIL}`,
+  "keramogranit-pid-derevo": `Керамограніт під дерево${SHOP_TAIL}`,
+  "keramogranit-pid-travertyn": `Керамограніт під травертин${SHOP_TAIL}`,
+  "keramogranit-pid-metal": `Керамограніт під метал${SHOP_TAIL}`,
+  "keramogranit-pid-beton": `Керамограніт під бетон${SHOP_TAIL}`,
+  "keramogranit-odnoton": `Керамограніт однотон${SHOP_TAIL}`,
+  "keramogranit-siryi": `Керамограніт сірий${SHOP_TAIL}`,
+  "keramogranit-bilyi": `Керамограніт білий${SHOP_TAIL}`,
+  "keramogranit-chornyi": `Керамограніт чорний${SHOP_TAIL}`,
+  "keramogranit-zelenyi": `Керамограніт зелений${SHOP_TAIL}`,
+  "keramogranit-bezhevyi": `Керамограніт бежевий${SHOP_TAIL}`,
+  "keramogranit-korychnevyi": `Керамограніт коричневий${SHOP_TAIL}`,
+  "keramogranit-kremovyi": `Керамограніт кремовий${SHOP_TAIL}`,
+  "keramogranit-synii": `Керамограніт синій${SHOP_TAIL}`,
+  "keramogranit-chervonyi": `Керамограніт червоний${SHOP_TAIL}`,
+  "kvartsovyi-kamin-pid-kamin": `Кварцовий камінь під камінь${SHOP_TAIL}`,
+  "kvartsovyi-kamin-zelenyi": `Кварцовий камінь зелений${SHOP_TAIL}`,
+  "kvartsovyi-kamin-bilyi": `Кварцовий камінь білий${SHOP_TAIL}`,
+  "kvartsovyi-kamin-chornyi": `Кварцовий камінь чорний${SHOP_TAIL}`,
+  "kvartsovyi-kamin-bezhevyi": `Кварцовий камінь бежевий${SHOP_TAIL}`,
+  "kvartsovyi-kamin-korychnevyi": `Кварцовий камінь коричневий${SHOP_TAIL}`,
+  "kvartsovyi-kamin-kremovyi": `Кварцовий камінь кремовий${SHOP_TAIL}`,
+  "kvartsovyi-kamin-synii": `Кварцовий камінь синій${SHOP_TAIL}`,
+  "kvartsovyi-kamin-siryi": `Кварцовий камінь сірий${SHOP_TAIL}`,
+};
+
 /** Без title — «Вступ без заголовка» листа. */
 export type LandingSection = { title?: string; blocks: LandingBlock[] };
 
@@ -70,7 +105,7 @@ export type LandingText = {
 export const LANDING_TEXTS: Record<string, LandingText> = {
   // Лист «керамограніт для підвіконня».
   "pidvikonnia-z-keramogranitu": {
-    title: "Керамограніт на підвіконня – купити в Україні | BBS",
+    title: "Керамограніт на підвіконня – купити в Україні: ціни та каталог | BBS",
     description:
       "Керамограніт Laminam для підвіконь ⭐ Не вигорає на сонці, не боїться вологи та перепадів температур ⭐ Офіційний дистриб'ютор в Україні ☎️ (067) 334-77-44",
     h1: { light: "Керамограніт", bold: "для підвіконь" },
@@ -141,7 +176,7 @@ export const LANDING_TEXTS: Record<string, LandingText> = {
   },
   // Лист «керамограніт для стін».
   "keramogranit-dlia-stin": {
-    title: "Керамограніт для стін – купити в Україні | BBS",
+    title: "Керамограніт для стін – купити в Україні: ціни та каталог | BBS",
     description:
       "Керамограніт Laminam для облицювання внутрішніх і зовнішніх стін ⭐ Великий формат, мінімум швів ⭐ Офіційний дистриб'ютор в Україні ☎️ (067) 334-77-44",
     h1: { light: "Керамограніт", bold: "для облицювання стін" },
@@ -263,7 +298,7 @@ export const LANDING_TEXTS: Record<string, LandingText> = {
   },
   // Лист «керамограніт на камін».
   "oblytsiuvannia-kaminiv-keramogranitom": {
-    title: "Керамограніт на камін – купити в Україні | BBS",
+    title: "Керамограніт на камін – купити в Україні: ціни та каталог | BBS",
     description:
       "Керамограніт Laminam для облицювання камінів ⭐ Витримує високі температури, не тріскається ⭐ Купити в офіційного дистриб'ютора BBS ☎️ (067) 334-77-44",
     h1: { light: "Керамограніт", bold: "для камінів" },
@@ -379,7 +414,7 @@ export const LANDING_TEXTS: Record<string, LandingText> = {
   },
   // Лист «керамограніт на підлогу».
   "keramogranit-dlia-pidlohy": {
-    title: "Керамограніт на підлогу – купити в Україні | BBS",
+    title: "Керамограніт на підлогу – купити в Україні: ціни та каталог | BBS",
     description:
       "Керамограніт Laminam для підлоги ⭐ Зносостійкий, не вигорає, підходить для теплої підлоги ⭐ Купити в офіційного дистриб'ютора BBS ☎️ (067) 334-77-44",
     h1: { light: "Керамограніт", bold: "для підлоги" },
@@ -496,7 +531,7 @@ export const LANDING_TEXTS: Record<string, LandingText> = {
   },
   // Лист «керамограніт для умивальників».
   "umyvalnyky-z-keramogranitu": {
-    title: "Керамограніт для умивальника – купити в Україні | BBS",
+    title: "Керамограніт для умивальника – купити в Україні: ціни та каталог | BBS",
     description:
       "Керамограніт Laminam для умивальників ⭐ Гігієнічний, не вбирає вологу, легко миється ⭐ Офіційний дистриб'ютор Laminam в Україні ☎️ (067) 334-77-44",
     h1: { light: "Керамограніт", bold: "для умивальника" },
@@ -608,7 +643,7 @@ export const LANDING_TEXTS: Record<string, LandingText> = {
   },
   // Лист «керамограніт для тераси».
   "keramogranit-dlia-terasy": {
-    title: "Керамограніт на терасу – купити в Україні | BBS",
+    title: "Керамограніт на терасу – купити в Україні: ціни та каталог | BBS",
     description:
       "Керамограніт Laminam для тераси ⭐ Стійкий до морозу, вологи та ультрафіолету ⭐ Купити в офіційного дистриб'ютора BBS ☎️ (067) 334-77-44",
     h1: { light: "Керамограніт", bold: "для тераси" },
@@ -699,7 +734,7 @@ export const LANDING_TEXTS: Record<string, LandingText> = {
   },
   // Лист «керамограніт для вулиці».
   "keramogranit-dlia-vulytsi": {
-    title: "Керамограніт для вулиці – купити в Україні | BBS",
+    title: "Керамограніт для вулиці – купити в Україні: ціни та каталог | BBS",
     description:
       "Керамограніт Laminam вуличний ⭐ Морозостійкий, не ковзається, витримує будь-яку погоду ⭐ Офіційний дистриб'ютор в Україні ☎️ (067) 334-77-44",
     h1: { light: "Керамограніт", bold: "для вулиці" },
@@ -810,7 +845,7 @@ export const LANDING_TEXTS: Record<string, LandingText> = {
   },
   // Лист «керамограніт на сходи».
   "keramogranit-dlia-skhodiv": {
-    title: "Керамограніт на сходи – купити в Україні | BBS",
+    title: "Керамограніт на сходи – купити в Україні: ціни та каталог | BBS",
     description:
       "Керамограніт Laminam для сходів ⭐ Протиковзке покриття, зносостійкий, довговічний ⭐ Офіційний дистриб'ютор Laminam в Україні ☎️ (067) 334-77-44",
     h1: { light: "Керамограніт", bold: "для сходів" },
@@ -881,7 +916,7 @@ export const LANDING_TEXTS: Record<string, LandingText> = {
   },
   // Лист «керамограніт для ванної кімнати».
   "keramogranit-dlia-vannoi-kimnaty": {
-    title: "Керамограніт для ванної – купити в Україні | BBS",
+    title: "Керамограніт для ванної – купити в Україні: ціни та каталог | BBS",
     description:
       "Керамограніт Laminam для ванної кімнати ⭐ Вологостійкий, не покривається пліснявою, легко миється ⭐ Офіційний дистриб'ютор в Україні ☎️ (067) 334-77-44",
     h1: { light: "Керамограніт", bold: "для ванної кімнати" },
@@ -987,7 +1022,7 @@ export const LANDING_TEXTS: Record<string, LandingText> = {
   },
   // Лист «плінтус керамограніт».
   "keramogranit-dlia-plintusa": {
-    title: "Керамограніт для плінтуса – купити в Україні | BBS",
+    title: "Керамограніт для плінтуса – купити в Україні: ціни та каталог | BBS",
     description:
       "Керамограніт Laminam для плінтуса ⭐ Гармонійно поєднується з підлогою та стінами ⭐ Купити в офіційного дистриб'ютора BBS ☎️ (067) 334-77-44",
     h1: { light: "Керамограніт", bold: "для плінтуса" },
@@ -1088,7 +1123,7 @@ export const LANDING_TEXTS: Record<string, LandingText> = {
   },
   // Лист «стільниця з керамограніту». «Як вибрати» — две подсекции H3 (как критерии).
   "stilnytsi-z-keramogranitu": {
-    title: "Керамограніт для стільниць – купити в Україні | BBS",
+    title: "Керамограніт для стільниць – купити в Києві, Україні: ціни та каталог | BBS",
     description:
       "Керамограніт Laminam для стільниць та кухонних островів ⭐ Стійкий до подряпин, тепла та вологи ⭐ Купити в офіційного дистриб'ютора BBS ☎️ (067) 334-77-44",
     h1: { light: "Керамограніт", bold: "для стільниць та кухонних островів" },
@@ -1188,7 +1223,7 @@ export const LANDING_TEXTS: Record<string, LandingText> = {
   },
   // Лист «фартух керамограніт». Критерии — полная таблица (колонки D–E).
   "fartukhy-z-keramogranitu": {
-    title: "Керамограніт на фартух для кухні | BBS",
+    title: "Керамограніт на фартух для кухні – купити в Україні: ціни та каталог | BBS",
     description:
       "Керамограніт Laminam для кухонного фартуха ⭐ Стійкий до жиру, вологи та високих температур ⭐ Великий вибір кольорів і текстур ☎️ (067) 334-77-44",
     h1: { light: "Керамограніт", bold: "для кухонного фартуха" },
@@ -1275,7 +1310,7 @@ export const LANDING_TEXTS: Record<string, LandingText> = {
   },
   // Лист «керамограніт на фасад». Критерии — полная таблица (колонки D–E).
   "keramogranit-dlia-fasadiv": {
-    title: "Керамограніт на фасад будівлі - купити в Україні | BBS",
+    title: "Керамограніт на фасад будівлі – купити в Україні: ціни та каталог | BBS",
     description:
       "Керамограніт Laminam для вентильованих фасадів ⭐ Морозостійкий, не вицвітає, легкий монтаж ⭐ Купити в офіційного дистриб'ютора BBS ☎️ (067) 334-77-44",
     h1: { light: "Керамограніт", bold: "для вентильованих фасадів" },
@@ -1373,7 +1408,7 @@ export const LANDING_TEXTS: Record<string, LandingText> = {
   },
   // Лист «Кварцовий камінь стільниця».
   "stilnytsi-z-kvartsovoho-kameniu": {
-    title: "Кварцовий камінь для стільниці – купити в Україні | BBS",
+    title: "Кварцовий камінь для стільниці – купити в Україні: ціни та каталог | BBS",
     description:
       "Кварцовий камінь Vicostone для стільниць, островів та кухонних фартухів ⭐ Не вбирає бруд і жир ⭐ Купити в офіційного представника BBS ☎️ (067) 334-77-44",
     h1: { light: "Кварцовий камінь", bold: "для стільниць та кухонних фартухів" },
@@ -1466,7 +1501,7 @@ export const LANDING_TEXTS: Record<string, LandingText> = {
   },
   // Лист «Кварцит підвіконня».
   "pidvikonnia-z-kvartsovoho-kameniu": {
-    title: "Кварцове підвіконня – купити в Україні | BBS",
+    title: "Кварцове підвіконня – купити в Україні: ціни та каталог | BBS",
     description:
       "Кварцовий камінь Vicostone для підвіконь ⭐ Не вигорає, стійкий до вологи та подряпин ⭐ Офіційний представник Vicostone в Україні ☎️ (067) 334-77-44",
     h1: { light: "Кварцовий камінь", bold: "для підвіконь" },
@@ -1553,7 +1588,7 @@ export const LANDING_TEXTS: Record<string, LandingText> = {
   },
   // Лист «Кварцит сходи».
   "skhody-z-kvartsovoho-kameniu": {
-    title: "Кварцові сходи – купити в Україні | BBS",
+    title: "Кварцові сходи – купити в Україні: ціни та каталог | BBS",
     description:
       "Кварцовий камінь Vicostone для сходів ⭐ Зносостійкий, протиковзкий, довговічний ⭐ Купити в офіційного представника BBS ☎️ (067) 334-77-44",
     h1: { light: "Кварцовий камінь", bold: "для сходів" },
@@ -2028,7 +2063,7 @@ export const LANDING_TEXTS: Record<string, LandingText> = {
   },
   // Лист «Каталог керамограніт» — подборка типа /kataloh/keramogranit/.
   keramogranit: {
-    title: "Керамограніт – купити плитку керамограніт в Україні, ціни та каталог | BBS",
+    title: "Керамограніт – купити плитку керамограніт в Києві, Україні: ціни та каталог | BBS",
     description:
       "Великий вибір керамограніту Laminam для стільниць, підлоги, фасадів та стін ⭐ Офіційний дистриб'ютор в Україні ⭐ Гарантія 25 років ☎️ (067) 334-77-44",
     h1: { light: "", bold: "Керамограніт" },
@@ -2166,7 +2201,7 @@ export const LANDING_TEXTS: Record<string, LandingText> = {
   },
   // Лист «Каталог кварцовий камінь» — подборка типа /kataloh/kvartsovyi-kamin/.
   "kvartsovyi-kamin": {
-    title: "Кварцовий камінь – купити в Україні, ціни та каталог | BBS",
+    title: "Кварцовий камінь – купити в Києві, Україні: ціни та каталог | BBS",
     description:
       "Кварцовий камінь Vicostone для стільниць, підвіконь та сходів ⭐ Понад 100 кольорів і текстур ⭐ Офіційний представник в Україні ☎️ (067) 334-77-44",
     h1: { light: "", bold: "Кварцовий камінь" },

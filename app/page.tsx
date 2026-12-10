@@ -17,7 +17,7 @@ import JsonLd, { websiteLd } from "@/app/_components/seo/JsonLd";
 
 // Тексты главной — из SEO-таблицы клиента, лист «Головна».
 export const metadata = {
-  title: "Laminam та Vicostone в Україні – купити | BBS",
+  title: "Штучний камінь – купити в Києві та Україні | Laminam та Vicostone від виробника | BBS",
   description:
     "BBS – офіційний дистриб'ютор Laminam і Vicostone в Україні ⭐ Керамограніт та кварцовий камінь для стільниць, підлоги, фасадів ⭐ Гарантія 25 років ☎️ (067) 334-77-44",
   alternates: { canonical: "/" },
