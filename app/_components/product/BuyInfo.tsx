@@ -1,10 +1,6 @@
-"use client";
-
-import { useId, useState } from "react";
-
 import { FALLBACK_SETTINGS } from "@/app/_lib/contacts";
 
-import { HOVER_EASE, MOB_L } from "../bbs/ui";
+import { MOB_L } from "../bbs/ui";
 
 const SHOWROOM = FALLBACK_SETTINGS.address.replace(/,\s*Україна$/, "");
 const HOURS = FALLBACK_SETTINGS.workingHours.split("\n")[0];
@@ -22,7 +18,6 @@ const ICONS = {
   lock: "M6 11h12v10H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3",
   badge: "M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM8.5 13.9L7 21l5-3 5 3-1.5-7.1",
   undo: "M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11",
-  chevron: "M6 9l6 6 6-6",
 };
 
 /**
@@ -112,97 +107,47 @@ function Ico({ d, className = "" }: { d: string; className?: string }) {
   );
 }
 
-const LINE = "var(--color-back-card-gray)";
-
-/** Карточка: шапка сворачивает её, строки раскрывают подробности по одной. */
-function InfoCard({
-  title,
-  rows,
-  defaultOpen = false,
-}: {
-  title: string;
-  rows: Row[];
-  defaultOpen?: boolean;
-}) {
-  const [cardOpen, setCardOpen] = useState(defaultOpen);
-  const [open, setOpen] = useState(0);
-  const id = useId();
+/** Колонка: заголовок и строки «иконка — название — пояснение», всё раскрыто. */
+function InfoColumn({ title, rows, mobile }: { title: string; rows: Row[]; mobile: boolean }) {
   return (
-    <div
-      className="flex w-full flex-col"
-      style={{ boxShadow: `inset 0 0 0 1px ${LINE}` }}
-    >
-      <button
-        type="button"
-        aria-expanded={cardOpen}
-        aria-controls={`${id}-list`}
-        onClick={() => setCardOpen((v) => !v)}
-        className="group flex w-full cursor-pointer items-center justify-between gap-[12px] px-[20px] py-[18px] text-left"
-      >
-        <span
-          className={`text-[20px] leading-[1.1] font-semibold tracking-[-0.02em] text-ink transition-colors ${HOVER_EASE} group-hover:text-blue`}
-        >
-          {title}
-        </span>
-        <Ico
-          d={ICONS.chevron}
-          className={`size-[20px] text-card-gray transition-transform duration-200 ${cardOpen ? "rotate-180" : ""}`}
-        />
-      </button>
-      {cardOpen && (
-        <ul id={`${id}-list`} className="flex w-full flex-col">
-          {rows.map((d, i) => {
-            const expanded = open === i;
-            return (
-              <li key={d.title} style={{ boxShadow: `inset 0 1px 0 ${LINE}` }}>
-                <button
-                  type="button"
-                  aria-expanded={expanded}
-                  aria-controls={`${id}-${i}`}
-                  onClick={() => setOpen(i)}
-                  className="group flex w-full cursor-pointer items-center gap-[14px] px-[20px] py-[16px] text-left"
-                >
-                  <Ico d={d.icon} className="size-[22px] text-blue" />
-                  <span
-                    className={`text-[16px] leading-[1.3] tracking-[-0.02em] text-ink transition-colors ${HOVER_EASE} group-hover:text-blue`}
-                  >
-                    {d.title}
-                  </span>
-                </button>
-                {expanded && (
-                  <div
-                    id={`${id}-${i}`}
-                    className="flex flex-col gap-[6px] px-[20px] pb-[18px]"
-                  >
-                    {d.lines.map((l) => (
-                      <p
-                        key={l}
-                        className={`${MOB_L} leading-[1.45] text-card-gray`}
-                      >
-                        {l}
-                      </p>
-                    ))}
-                  </div>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      )}
+    <div className={`flex flex-col gap-[20px] bg-white ${mobile ? "flex-[1_1_100%] py-[24px] first:pt-0 last:pb-0" : "flex-[1_1_16rem] px-[24px] py-[4px]"}`}>
+      <h3 className="text-[20px] leading-[0.9] font-semibold tracking-[-0.02em] text-ink">{title}</h3>
+      <ul className="flex flex-col gap-[16px]">
+        {rows.map((d) => (
+          <li key={d.title} className="grid grid-cols-[22px_1fr] gap-x-[12px] gap-y-[6px]">
+            <Ico d={d.icon} className="size-[22px] text-blue" />
+            <p className="self-center text-[16px] leading-[1.3] font-medium tracking-[-0.02em] text-ink">
+              {d.title}
+            </p>
+            <div className="col-start-2 flex flex-col">
+              {d.lines.map((l) => (
+                <p key={l} className={`${MOB_L} leading-[1.45] text-card-gray`}>
+                  {l}
+                </p>
+              ))}
+            </div>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
 
-/** «Доставка» открыта сразу; «Оплата» и «Гарантія» — по клику, чтобы колонка не вытягивалась. */
-export default function BuyInfo({ className = "" }: { className?: string }) {
+/**
+ * Три колонки в ряд под описанием товара. Разделители рисует фон контейнера
+ * через gap 1px: при переносе в столбец (мобила) линии перестраиваются сами.
+ * Десктоп: блок шире на поля колонок (-mx), чтобы текст стоял по краю описания.
+ * Мобильная вёрстка (и планшет): колонки всегда одна под другой.
+ */
+export default function BuyInfo({ mobile = false }: { mobile?: boolean }) {
   return (
     <section
       aria-label="Доставка, оплата й гарантія"
-      className={`flex w-full flex-col gap-[12px] ${className}`}
+      className={`flex flex-wrap gap-px bg-back-card-gray ${mobile ? "" : "-mx-[24px]"}`}
     >
-      <InfoCard title="Доставка" rows={DELIVERY} defaultOpen />
-      <InfoCard title="Оплата" rows={PAYMENT} />
-      <InfoCard title="Гарантія" rows={WARRANTY} />
+      <InfoColumn title="Доставка" rows={DELIVERY} mobile={mobile} />
+      <InfoColumn title="Оплата" rows={PAYMENT} mobile={mobile} />
+      <InfoColumn title="Гарантія" rows={WARRANTY} mobile={mobile} />
     </section>
   );
 }

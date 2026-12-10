@@ -22,7 +22,6 @@ import {
   Heading,
   MOB_L,
   MOB_SB,
-  OutlineBtn,
   PrimaryBtn,
   inset,
 } from "../bbs/ui";
@@ -356,7 +355,9 @@ export default function Reviews({
   materialId: number;
   data: ProductReviews;
 }) {
-  const [formOpen, setFormOpen] = useState(false);
+  // Форма видна сразу (без кнопки «Залишити відгук» — страница не прыгает).
+  // После «Дякуємо» «Закрити» возвращает пустую форму: новый key.
+  const [formKey, setFormKey] = useState(0);
   const [all, setAll] = useState(false);
   const titleId = useId();
   const items = all ? data.items : data.items.slice(0, FIRST);
@@ -446,19 +447,11 @@ export default function Reviews({
               </div>
             </div>
           )}
-          {formOpen ? (
-            <ReviewForm
-              materialId={materialId}
-              onDone={() => setFormOpen(false)}
-            />
-          ) : (
-            <OutlineBtn
-              onClick={() => setFormOpen(true)}
-              className="w-full justify-center"
-            >
-              Залишити відгук
-            </OutlineBtn>
-          )}
+          <ReviewForm
+            key={formKey}
+            materialId={materialId}
+            onDone={() => setFormKey((k) => k + 1)}
+          />
         </div>
       </div>
     </section>

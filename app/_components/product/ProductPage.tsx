@@ -234,8 +234,6 @@ export type ProductPageProps = {
  * С какой ширины окна «Доставка / Оплата / Гарантія» висит справа от
  * страницы: 1120 контента + по (48 + 300) с каждой стороны + полоса прокрутки.
  */
-const SIDE_INFO_SHOWN = "min-[1840px]:block";
-const SIDE_INFO_SHOWN_HIDE = "min-[1840px]:hidden";
 
 export default function ProductPage(props: ProductPageProps) {
   const {
@@ -305,14 +303,7 @@ export default function ProductPage(props: ProductPageProps) {
     // До подвала в макете 199px (товар) и 65px (изделие).
     <Page footerGap={item ? 65 : 199} mobile={<MobileProduct {...props} />}>
       {props.ld && <JsonLd data={props.ld} />}
-      <div className="relative mt-[12px] flex w-[1120px] flex-col items-start">
-        {/* Широкий экран: «Доставка / Оплата / Гарантія» колонкой справа от
-            страницы, липнет при прокрутке (вариант 2 с канваса). */}
-        {!item && (
-          <aside className={`absolute top-[48px] bottom-0 left-[calc(100%+48px)] hidden w-[300px] ${SIDE_INFO_SHOWN}`}>
-            <BuyInfo className="sticky top-[24px]" />
-          </aside>
-        )}
+      <div className="mt-[12px] flex w-[1120px] flex-col items-start">
         <Breadcrumbs items={breadcrumb} tone="dark" />
 
         <div
@@ -394,9 +385,6 @@ export default function ProductPage(props: ProductPageProps) {
                     </div>
                   </div>
                   <ShareLinks title={title} />
-                  {/* «Доставка / Оплата / Гарантія»: здесь — пока справа от
-                      страницы нет места под колонку (см. aside ниже). */}
-                  <BuyInfo className={SIDE_INFO_SHOWN_HIDE} />
                 </div>
               </div>
 
@@ -423,6 +411,12 @@ export default function ProductPage(props: ProductPageProps) {
               <div className="max-w-[75ch]">
                 <LandingSectionView section={descriptionSection(description)} />
               </div>
+            </div>
+          )}
+          {/* «Доставка / Оплата / Гарантія» — три колонки под описанием. */}
+          {!item && (
+            <div className="w-full pt-[40px]" style={{ boxShadow: `inset 0 1px 0 ${LIGHT}` }}>
+              <BuyInfo />
             </div>
           )}
           {/* Галерея всех фото товара; при одном фото её нет (оно уже наверху). */}

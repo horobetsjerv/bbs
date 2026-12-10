@@ -197,13 +197,6 @@ export default function MobileProduct({
           </MAccordion>
         )}
 
-        {/* «Доставка / Оплата / Гарантія» — под характеристиками. */}
-        {!item && (
-          <div className="w-full px-[16px] pb-[40px]">
-            <BuyInfo />
-          </div>
-        )}
-
         <MCta
           variant="card"
           center
@@ -219,6 +212,13 @@ export default function MobileProduct({
 
         {/* Описание товара — над галереей фото. */}
         {!item && description && <MobileLandingSection section={descriptionSection(description)} />}
+
+        {/* «Доставка / Оплата / Гарантія» — под описанием, колонки одна под другой. */}
+        {!item && (
+          <div className="w-full px-[16px]">
+            <BuyInfo mobile />
+          </div>
+        )}
 
         <div className="w-full px-[16px]">
           <ProjectPhotoGrid images={images} compact title={item ? "Фото виробу" : "Фото матеріалу"} />
