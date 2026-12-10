@@ -8,8 +8,8 @@ import HeroBand from "../bbs/HeroBand";
 import { H1_L, H2_L, H3_SB, HOVER_EASE, Heading, MOB_SB } from "../bbs/ui";
 import type { Metadata } from "next";
 
-import { CATALOG_MENU, VYROBY_MENU } from "@/app/_lib/catalog-menu";
-import { TYPE_URL, landingPath } from "@/app/_lib/catalog-url";
+import { CATALOG_MENU, COLOR_LINKS, DESIGN_LINKS, VYROBY_MENU, type MenuLinkData } from "@/app/_lib/catalog-menu";
+import { landingHref, landingPath, sameSelection } from "@/app/_lib/catalog-url";
 
 import {
   clampSentences,
@@ -74,35 +74,53 @@ export async function catalogMetadata(
   };
 }
 
-/**
- * Подкатегории подборки: на странице типа (/kataloh/keramogranit/) — подборки
- * «призначення + тип», как в меню «Каталог» шапки; на «Стільниці»
- * (/kataloh/stilnytsi-zi-shtuchnoho-kameniu/) — стільниці по материалу, как в меню «Вироби».
- * Только на «чистой» подборке: с добавленными фильтрами — нет.
- */
-function typeSubcategories(landing: string | undefined, selected: Selected) {
-  const type = CATALOG_MENU.find((s) => landing === TYPE_URL[s.key]);
-  const section = type
-    ? { href: type.href, heading: `${type.title} за призначенням`, items: type.items }
-    : landing === "stilnytsi-zi-shtuchnoho-kameniu"
-      ? { href: VYROBY_MENU[0].href, heading: "Стільниці за матеріалом", items: VYROBY_MENU[0].items }
-      : null;
-  return section && landingPath(selected) === section.href ? section : null;
-}
+type LinkSection = { heading: string; items: MenuLinkData[] };
 
-type Subcategories = NonNullable<ReturnType<typeof typeSubcategories>>;
+/**
+ * Блоки ссылок над каталогом — только на «чистой» подборке, без добавленных фильтров.
+ * - Страница типа (/kataloh/keramogranit/): подборки «за призначенням» (как
+ *   меню «Каталог» шапки), по дизайну и по цвету.
+ * - Подборка «призначення + тип» (/kataloh/stilnytsi-z-keramogranitu/): другие
+ *   подборки этого типа «за призначенням» (кроме текущей), по дизайну и по цвету.
+ * - «Стільниці» (/kataloh/stilnytsi-zi-shtuchnoho-kameniu/): стільниці по материалу.
+ * Перелинковка — таблица «[BBS] Перелінковка», пп. 1–4.
+ */
+function catalogLinks(
+  landing: string | undefined,
+  selected: Selected,
+  preset: Partial<Selected> | undefined,
+): LinkSection[] {
+  if (!landing) return [];
+  if (landing === "stilnytsi-zi-shtuchnoho-kameniu") {
+    const v = VYROBY_MENU[0];
+    return landingPath(selected) === v.href ? [{ heading: "Стільниці за матеріалом", items: v.items }] : [];
+  }
+  const here = landingHref(landing);
+  const type = CATALOG_MENU.find((s) => here === s.href || s.items.some((i) => i.href === here));
+  if (!type) return [];
+  const pure = here === type.href ? landingPath(selected) === type.href : preset && sameSelection(selected, preset);
+  if (!pure) return [];
+  const designs = DESIGN_LINKS[type.key];
+  const colors = COLOR_LINKS[type.key];
+  return [
+    { heading: `${type.title} за призначенням`, items: type.items.filter((i) => i.href !== here) },
+    // Одна подборка дизайна (кварц) отдельным блоком не выглядит — вместе с цветами.
+    ...(designs.length > 1
+      ? [
+          { heading: `${type.title} за дизайном`, items: designs },
+          { heading: `${type.title} за кольором`, items: colors },
+        ]
+      : [{ heading: `${type.title} за дизайном і кольором`, items: [...designs, ...colors] }]),
+  ];
+}
 
 /**
  * Десктоп: заголовок H3 и подборки чипами в обводке с переносом строк —
  * тот же чип, что на мобилке (вариант A, согласован с клиентом).
  */
-function SubcategoryLinks({ section }: { section: Subcategories }) {
+function SubcategoryLinks({ section }: { section: LinkSection }) {
   return (
-    <nav
-      aria-label={section.heading}
-      // По 40px от полосы героя (её низ — 154px от начала колонки) и до фильтров.
-      className="mt-[194px] flex w-[1120px] flex-col items-start gap-[20px]"
-    >
+    <nav aria-label={section.heading} className="flex w-full flex-col items-start gap-[20px]">
       <Heading level={2} className={`text-trim whitespace-nowrap ${H3_SB} text-ink`}>
         {section.heading}
       </Heading>
@@ -123,7 +141,7 @@ function SubcategoryLinks({ section }: { section: Subcategories }) {
 }
 
 /** Мобилка: заголовок секции и лента ссылок-чипов (как ряд фильтров ниже, но с обводкой). */
-function MobileSubcategoryLinks({ section }: { section: Subcategories }) {
+function MobileSubcategoryLinks({ section }: { section: LinkSection }) {
   return (
     <MSection className="pt-[24px] pb-[4px]" gap={16}>
       <MTitle>{section.heading}</MTitle>
@@ -167,7 +185,7 @@ export default async function CatalogTemplate({
   // Мобильные крошки не переносятся (MHero): промежуточного родителя
   // подборки не показываем, только её название — как было до него.
   const mobileCrumbs = [...breadcrumb, ...seo.crumbs.slice(-1).map((c) => c.name)];
-  const subcategories = typeSubcategories(landing, query.selected);
+  const links = catalogLinks(landing, query.selected, preset);
   const mobile = (
     <>
       <MHero breadcrumb={mobileCrumbs} bg={heroOverlay ? "bbs" : "laminam"}>
@@ -181,7 +199,9 @@ export default async function CatalogTemplate({
           text="Оберіть колір, фактуру та параметри, щоб знайти ідеальний матеріал для вашого проєкту."
         />
       </MHero>
-      {subcategories && <MobileSubcategoryLinks section={subcategories} />}
+      {links.map((l) => (
+        <MobileSubcategoryLinks key={l.heading} section={l} />
+      ))}
       <MobileCatalogBrowser bbs={bbs} sort={query.sort} {...mobileCatalog} />
       {text && <MobileCatalogLandingText text={text} />}
     </>
@@ -221,8 +241,15 @@ export default async function CatalogTemplate({
           Без data-reveal: переход на подборку (/kataloh/ → /kataloh/kvartsovyi-kamin/) —
           другая страница Next, и анимация появления гасила весь каталог;
           при смене фильтра должны меняться только товары. */}
-      {subcategories && <SubcategoryLinks section={subcategories} />}
-      <div className={`${subcategories ? "mt-[40px]" : "mt-[174px]"} flex w-[1120px] items-start gap-[24px]`}>
+      {links.length > 0 && (
+        // По 40px от полосы героя (её низ — 154px от начала колонки) и до фильтров.
+        <div className="mt-[194px] flex w-[1120px] flex-col items-start gap-[32px]">
+          {links.map((l) => (
+            <SubcategoryLinks key={l.heading} section={l} />
+          ))}
+        </div>
+      )}
+      <div className={`${links.length > 0 ? "mt-[40px]" : "mt-[174px]"} flex w-[1120px] items-start gap-[24px]`}>
         <CatalogBrowser bbs={bbs} sort={query.sort} {...catalog} />
       </div>
 

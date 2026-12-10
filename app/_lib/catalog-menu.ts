@@ -53,6 +53,53 @@ export const CATALOG_MENU: {
   },
 ];
 
+/** Ссылка на подборку по её slug (адреса из таблицы «[BBS] Перелінковка»). */
+const toLanding = (slug: string, label: string): MenuLinkData => ({ label, href: landingHref(slug) });
+
+/**
+ * Перелинковка страниц типа и их подборок «за призначенням» (таблица
+ * «[BBS] Перелінковка», пп. 1–4): подборки по дизайну и по цвету.
+ * У кварца своя подборка дизайна одна — «під камінь», остальные дизайны
+ * кварца без своего адреса (catalog-url.ts, hasOwnLanding).
+ */
+export const DESIGN_LINKS: Record<StoneType, MenuLinkData[]> = {
+  keramohranit: [
+    toLanding("keramogranit-pid-marmur", "Під мармур"),
+    toLanding("keramogranit-pid-kamin", "Під камінь"),
+    toLanding("keramogranit-pid-derevo", "Під дерево"),
+    toLanding("keramogranit-pid-travertyn", "Під травертин"),
+    toLanding("keramogranit-pid-metal", "Під метал"),
+    toLanding("keramogranit-pid-beton", "Під бетон"),
+    toLanding("keramogranit-odnoton", "Однотон"),
+  ],
+  kvarts: [toLanding("kvartsovyi-kamin-pid-kamin", "Під камінь")],
+};
+
+export const COLOR_LINKS: Record<StoneType, MenuLinkData[]> = {
+  keramohranit: [
+    toLanding("keramogranit-siryi", "Сірий"),
+    toLanding("keramogranit-bilyi", "Білий"),
+    toLanding("keramogranit-chornyi", "Чорний"),
+    toLanding("keramogranit-zelenyi", "Зелений"),
+    toLanding("keramogranit-bezhevyi", "Бежевий"),
+    toLanding("keramogranit-korychnevyi", "Коричневий"),
+    toLanding("keramogranit-kremovyi", "Кремовий"),
+    toLanding("keramogranit-synii", "Синій"),
+    toLanding("keramogranit-chervonyi", "Червоний"),
+  ],
+  // В таблице у кварца ошибочно стоял /keramogranit-korychnevyi/ — здесь своя подборка кварца.
+  kvarts: [
+    toLanding("kvartsovyi-kamin-zelenyi", "Зелений"),
+    toLanding("kvartsovyi-kamin-bilyi", "Білий"),
+    toLanding("kvartsovyi-kamin-chornyi", "Чорний"),
+    toLanding("kvartsovyi-kamin-bezhevyi", "Бежевий"),
+    toLanding("kvartsovyi-kamin-korychnevyi", "Коричневий"),
+    toLanding("kvartsovyi-kamin-kremovyi", "Кремовий"),
+    toLanding("kvartsovyi-kamin-synii", "Синій"),
+    toLanding("kvartsovyi-kamin-siryi", "Сірий"),
+  ],
+};
+
 /**
  * «Вироби на замовлення» по схеме из SEO-аудита: группа — виріб, внутри —
  * подборки по материалу (те же адреса, что в каталоге). Группа без `href`

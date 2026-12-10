@@ -29,6 +29,30 @@ export type LandingBlock =
   /** «Отримати консультацію» в таблице — кнопка формы заявки. */
   | { kind: "cta"; label: string };
 
+/**
+ * Ссылки на страницы брендов внутри абзацев (таблица «[BBS] Перелінковка»,
+ * пп. 1, 3, 5–7): `anchor` в начале фразы `context` становится ссылкой.
+ * Фразы уникальны в текстах подборок — правило срабатывает ровно в одном месте.
+ */
+export const TEXT_LINKS: { context: string; anchor: string; href: string }[] = [
+  { context: "Керамограніт Laminam представлений у різних форматах", anchor: "Керамограніт Laminam", href: "/laminam/" },
+  { context: "Кварцовий камінь Vicostone представлений у різноманітті", anchor: "Кварцовий камінь Vicostone", href: "/vicostone/" },
+  { context: "Laminam — це тонкий великоформатний керамограніт, який вирізняється", anchor: "Laminam", href: "/laminam/" },
+  {
+    context: "Vicostone — кварцовий агломерат із непористою поверхнею, стійкою до проникнення рідин і побутових",
+    anchor: "Vicostone",
+    href: "/vicostone/",
+  },
+  { context: "Laminam — великоформатний керамограніт, який вирізняється стійкістю до вологи", anchor: "Laminam", href: "/laminam/" },
+  {
+    context: "Vicostone — кварцовий агломерат із непористою поверхнею, стійкою до проникнення рідин і утворення плям",
+    anchor: "Vicostone",
+    href: "/vicostone/",
+  },
+  { context: "Laminam — це тонкий керамограніт, який дозволяє створювати підвіконня", anchor: "Laminam", href: "/laminam/" },
+  { context: "Vicostone — кварцовий агломерат із широким вибором кольорів і текстур", anchor: "Vicostone", href: "/vicostone/" },
+];
+
 /** Без title — «Вступ без заголовка» листа. */
 export type LandingSection = { title?: string; blocks: LandingBlock[] };
 

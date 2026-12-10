@@ -4,16 +4,41 @@
 // абзацы — как у текстовых блоков страницы Laminam, этапы — как «Співпраця»
 // главной, FAQ — те же FaqSection / MFaq, что на главной и Laminam.
 
-import type { LandingBlock, LandingSection, LandingText } from "@/app/_lib/catalog-texts";
+import { TEXT_LINKS, type LandingBlock, type LandingSection, type LandingText } from "@/app/_lib/catalog-texts";
 
 import { FaqSection } from "../bbs/blocks";
-import { H3_L, H3_SB, H4_L, Heading, MOB_L, MOB_SB, PrimaryBtn, SectionHeader } from "../bbs/ui";
+import { H3_L, H3_SB, H4_L, HOVER_EASE, Heading, MOB_L, MOB_SB, PrimaryBtn, SectionHeader } from "../bbs/ui";
 import { StepList } from "../home/Cooperation";
 import { MFaq, MStepList } from "../mobile/Home";
 import { MSection, MTitle, mobileHref } from "../mobile/ui";
 
 /** Кнопка «Отримати консультацію» открывает форму заявки (LeadModal). */
 const CONSULT_HREF = "/#lead-form";
+
+/** Абзац с перелинковкой: якоря из TEXT_LINKS — ссылки на страницы брендов. */
+function Paragraph({ text }: { text: string }) {
+  const hits = TEXT_LINKS.map((l) => ({ ...l, at: text.indexOf(l.context) }))
+    .filter((l) => l.at >= 0)
+    .sort((a, b) => a.at - b.at);
+  if (hits.length === 0) return text;
+  const out: React.ReactNode[] = [];
+  let from = 0;
+  for (const l of hits) {
+    out.push(text.slice(from, l.at));
+    out.push(
+      <a
+        key={l.at}
+        href={l.href}
+        className={`text-blue underline decoration-1 underline-offset-[0.2em] transition-colors ${HOVER_EASE} hover:text-red`}
+      >
+        {l.anchor}
+      </a>,
+    );
+    from = l.at + l.anchor.length;
+  }
+  out.push(text.slice(from));
+  return out;
+}
 
 /** Линия сверху пункта — как у этапов «Співпраця» и таблиц сайта. */
 const TOP_LINE = { boxShadow: "inset 0 1px 0 var(--color-light-gray)" };
@@ -24,7 +49,7 @@ function Block({ block }: { block: LandingBlock }) {
     case "text":
       return block.paragraphs.map((p) => (
         <p key={p} className={`text-trim w-full ${H3_L} text-card-gray`}>
-          {p}
+          <Paragraph text={p} />
         </p>
       ));
     case "steps":
@@ -123,7 +148,7 @@ function MBlock({ block }: { block: LandingBlock }) {
     case "text":
       return block.paragraphs.map((p) => (
         <p key={p} className={`text-trim w-full ${MOB_L} text-card-gray`}>
-          {p}
+          <Paragraph text={p} />
         </p>
       ));
     case "steps":
