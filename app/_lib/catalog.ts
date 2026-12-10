@@ -568,6 +568,7 @@ export const getMaterial = cache(async (id: number) => {
       images: { with: { surface: true } },
       surfaces: { with: { surface: true } },
       designs: { with: { design: true } },
+      colors: { with: { color: true } },
       applications: { with: { application: true } },
       variants: { with: { size: true, thickness: true } },
       sizes: { with: { size: true } },
@@ -607,9 +608,15 @@ export const getMaterial = cache(async (id: number) => {
       alt: galleryAlt(title, k, images.length),
     })),
     sizes: sizes.map(({ size: s }) => `${s.widthMm}×${s.heightMm} мм`),
+    /** Те же размеры числами — площадь плиты в характеристиках. */
+    sizesMm: sizes.map(({ size: s }) => ({ w: s.widthMm, h: s.heightMm })),
     thicknesses: thicknesses.map(({ thickness: t }) => t.label),
     surfaces: m.surfaces.map(({ surface: s }) => s.name),
     designs: m.designs.map(({ design: d }) => d.name),
+    colors: m.colors
+      .map(({ color: c }) => c)
+      .sort((a, b) => a.sort - b.sort)
+      .map((c) => c.name),
     applications: m.applications
       .map(({ application: a }) => a)
       .sort((a, b) => a.sort - b.sort)
@@ -631,15 +638,32 @@ export async function getSimilar(id: number, limit = 3) {
     .filter((m) => m.id !== self.id)
     .sort((a, b) => score(b) - score(a) || a.sort - b.sort)
     .slice(0, limit)
-    .map((m) => ({
-      href: m.href,
-      name: m.name,
-      subtitle: m.collection?.name ?? m.brand.name,
-      detail: m.facets.design.map((d) => d.label).join(", ") || m.brand.name,
-      brand: m.brand.name,
-      image: imageUrl(m.image, 800),
-      alt: decorAlt(m),
-    }));
+    .map(productCard);
+}
+
+/** Карточка товара для «Схожих» и «Переглянутих» — одинаковые данные. */
+function productCard(m: CatalogItem) {
+  return {
+    href: m.href,
+    name: m.name,
+    subtitle: m.collection?.name ?? m.brand.name,
+    detail: m.facets.design.map((d) => d.label).join(", ") || m.brand.name,
+    brand: m.brand.name,
+    image: imageUrl(m.image, 800),
+    alt: decorAlt(m),
+  };
+}
+export type ProductCardData = ReturnType<typeof productCard>;
+
+/** Пункты фильтров каталога у товара (slug + подпись) — ссылки из характеристик. */
+export async function getProductFacets(id: number) {
+  return (await loadMaterials()).find((x) => x.id === id)?.facets ?? null;
+}
+
+/** Карточка самого товара — её запоминает «Переглянуті товари». */
+export async function getProductCard(id: number): Promise<ProductCardData | null> {
+  const m = (await loadMaterials()).find((x) => x.id === id);
+  return m ? productCard(m) : null;
 }
 
 /** «Популярні декори»: вкладки керамограніт (Laminam) и кварц (Vicostone). */

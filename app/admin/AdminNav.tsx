@@ -19,7 +19,10 @@ const CONTENT = [
   { href: "/admin/posts", label: "Блог" },
 ];
 
-const SALES = [{ href: "/admin/leads", label: "Заявки" }];
+const SALES = [
+  { href: "/admin/leads", label: "Заявки" },
+  { href: "/admin/reviews", label: "Відгуки" },
+];
 
 const SYSTEM = [{ href: "/admin/settings", label: "Налаштування" }];
 

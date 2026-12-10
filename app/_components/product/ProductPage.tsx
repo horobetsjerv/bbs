@@ -5,16 +5,20 @@
 // на всю колонку 1120px, под ней строки + «Запитати ціну» и консультация.
 
 import Page from "../bbs/Page";
-import type { CatalogCardData } from "@/app/_lib/catalog";
+import type { CatalogCardData, ProductCardData } from "@/app/_lib/catalog";
 import { catalogHref, landingPath, typeSelection, type StoneType } from "@/app/_lib/catalog-url";
 import type { ProjectCardData } from "@/app/_lib/content";
 import { hrefProps } from "@/app/_lib/links";
 
 import { CatalogCard, ProjectCard, applicationSelection } from "../bbs/cards";
 import { Breadcrumbs, H2_SB, H3_L, H4_L, HOVER_EASE, Heading, Icon, LINE_FILL, MOB_L, MOB_SB, OutlineBtn, PrimaryBtn, TextLink, inset } from "../bbs/ui";
-import ProductDetails from "./ProductDetails";
+import BuyInfo from "./BuyInfo";
+import ProductDetails, { type DetailRow } from "./ProductDetails";
+import RecentlyViewed from "./RecentlyViewed";
+import Reviews from "./Reviews";
+import type { ProductReviews } from "@/app/_lib/reviews-data";
 import type { GalleryImage } from "./ProductGallery";
-import { AddToCartButton, BuyButton } from "../bbs/Saved";
+import { AddToCartButton, BuyButton, ShareLinks } from "../bbs/Saved";
 import { ProductCover, ProjectPhotoGrid, ProjectSlider } from "./ProjectPhotos";
 import { LandingSectionView } from "../catalog/LandingText";
 import MobileProduct from "../mobile/Product";
@@ -116,9 +120,15 @@ export function UsageTile({
 function SpecRow({ label, values }: { label: string; values: string[] }) {
   const many = values.length > 1;
   return (
-    <div className="flex w-full items-center justify-between gap-[16px]">
-      {/* shrink-0: иначе подпись сжимается и text-balance из Page её переносит. */}
-      <p className={`text-trim shrink-0 whitespace-nowrap ${MOB_L} text-ink`}>{label}</p>
+    <div className="flex w-full items-start justify-between gap-[16px]">
+      {/* shrink-0: иначе подпись сжимается и text-balance из Page её переносит.
+          Подпись — на уровне первого ряда рамок (отступ = их py), а не по
+          центру, когда рамки переносятся в два ряда. */}
+      <p
+        className={`text-trim shrink-0 whitespace-nowrap ${many ? "pt-[12px]" : "pt-[16px]"} ${MOB_L} text-ink`}
+      >
+        {label}
+      </p>
       <div className="flex min-w-0 flex-wrap justify-end gap-[8px]">
         {values.map((v) => (
           <div
@@ -198,7 +208,7 @@ export type ProductPageProps = {
   /** «Пов’язані сторінки» изделия: бренд материала и подборки каталога (статичные адреса). */
   related?: { label: string; href: string }[];
   /** Вкладка «Характеристики». */
-  details: { label: string; value: string }[];
+  details: DetailRow[];
   description?: string | null;
   specPdfUrl?: string | null;
   /** Материал для заявки («Замовити зразок», «Запитати ціну»). */
@@ -214,7 +224,18 @@ export type ProductPageProps = {
     /** «Схожі вироби» у изделия — проекты из админки. */
     projects?: ProjectCardData[];
   };
+  /** Опубликованные отзывы; у изделия блока нет. */
+  reviews?: ProductReviews;
+  /** Карточка самого товара — для «Переглянуті товари». */
+  card?: ProductCardData | null;
 };
+
+/**
+ * С какой ширины окна «Доставка / Оплата / Гарантія» висит справа от
+ * страницы: 1120 контента + по (48 + 300) с каждой стороны + полоса прокрутки.
+ */
+const SIDE_INFO_SHOWN = "min-[1840px]:block";
+const SIDE_INFO_SHOWN_HIDE = "min-[1840px]:hidden";
 
 export default function ProductPage(props: ProductPageProps) {
   const {
@@ -234,6 +255,8 @@ export default function ProductPage(props: ProductPageProps) {
     materialId,
     consult,
     similar,
+    reviews,
+    card,
   } = props;
   const item = variant === "item";
   const tiles = applications.filter((slug) => TILES[slug]);
@@ -282,7 +305,14 @@ export default function ProductPage(props: ProductPageProps) {
     // До подвала в макете 199px (товар) и 65px (изделие).
     <Page footerGap={item ? 65 : 199} mobile={<MobileProduct {...props} />}>
       {props.ld && <JsonLd data={props.ld} />}
-      <div className="mt-[12px] flex w-[1120px] flex-col items-start">
+      <div className="relative mt-[12px] flex w-[1120px] flex-col items-start">
+        {/* Широкий экран: «Доставка / Оплата / Гарантія» колонкой справа от
+            страницы, липнет при прокрутке (вариант 2 с канваса). */}
+        {!item && (
+          <aside className={`absolute top-[48px] bottom-0 left-[calc(100%+48px)] hidden w-[300px] ${SIDE_INFO_SHOWN}`}>
+            <BuyInfo className="sticky top-[24px]" />
+          </aside>
+        )}
         <Breadcrumbs items={breadcrumb} tone="dark" />
 
         <div
@@ -300,6 +330,7 @@ export default function ProductPage(props: ProductPageProps) {
                   {info.map((r) => (
                     <InfoRow key={r.label} {...r} />
                   ))}
+                  <ShareLinks title={title} />
                   <div className="flex w-full flex-col items-start px-[16px]">
                     {service(priceService, "w-full p-[16px]")}
                   </div>
@@ -315,8 +346,7 @@ export default function ProductPage(props: ProductPageProps) {
             <div className="flex w-full flex-col items-start gap-[24px]">
               {/* items-start: колонка характеристик бывает выше галереи — фото остаётся наверху. */}
               <div className="flex w-full items-start gap-[24px]">
-                {/* Фото-заставка, под ней до 5 превью; клик — фото крупно. */}
-                {/* Фото, под ним «Купити» и «Додати в кошик» (просьба клиента). */}
+                {/* Фото-заставка (клик — фото крупно), под ним «Купити» и «Додати в кошик». */}
                 <div className="flex w-[548px] shrink-0 flex-col gap-[24px]">
                   <ProductCover images={images} title={title} like={{ title, materialId }} />
                   <div className="grid grid-cols-2 gap-[16px]">
@@ -363,6 +393,10 @@ export default function ProductPage(props: ProductPageProps) {
                       ))}
                     </div>
                   </div>
+                  <ShareLinks title={title} />
+                  {/* «Доставка / Оплата / Гарантія»: здесь — пока справа от
+                      страницы нет места под колонку (см. aside ниже). */}
+                  <BuyInfo className={SIDE_INFO_SHOWN_HIDE} />
                 </div>
               </div>
 
@@ -447,6 +481,19 @@ export default function ProductPage(props: ProductPageProps) {
                   ))}
             </div>
           </section>
+
+          {/* Отзывы — ниже «Схожих» (договорились на созвоне с клиентом). */}
+          {/* «Переглянуті» — внутри той же обёртки: блок появляется уже в
+              браузере, а Reveal (data-reveal) знает только детей, что были
+              при загрузке — прямым ребёнком он остался бы прозрачным. */}
+          {!item && materialId && reviews && (
+            <div className="flex w-full flex-col gap-[40px]">
+              <div className="w-full pt-[40px]" style={{ boxShadow: `inset 0 1px 0 ${LIGHT}` }}>
+                <Reviews materialId={materialId} data={reviews} />
+              </div>
+              {card && <RecentlyViewed current={card} />}
+            </div>
+          )}
         </div>
       </div>
     </Page>

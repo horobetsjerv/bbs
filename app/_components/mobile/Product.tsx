@@ -13,8 +13,12 @@ import {
   type ProductPageProps,
 } from "../product/ProductPage";
 import MAccordion from "./Accordion";
+import BuyInfo from "../product/BuyInfo";
+import { DetailValue } from "../product/ProductDetails";
+import RecentlyViewed from "../product/RecentlyViewed";
+import Reviews from "../product/Reviews";
 import MobileGallery from "./Gallery";
-import { AddToCartButton, BuyButton } from "../bbs/Saved";
+import { AddToCartButton, BuyButton, ShareLinks } from "../bbs/Saved";
 import { ProductCover, ProjectPhotoGrid } from "../product/ProjectPhotos";
 import { MobileLandingSection } from "../catalog/LandingText";
 import {
@@ -90,6 +94,8 @@ export default function MobileProduct({
   materialId,
   consult,
   similar,
+  reviews,
+  card,
 }: ProductPageProps) {
   const item = variant === "item";
   const tiles = applications.filter((slug) => TILES[slug]);
@@ -152,6 +158,8 @@ export default function MobileProduct({
               <AddToCartButton item={{ title, image: images[0]?.thumb, materialId }} className="px-[12px]" />
             </div>
           )}
+          {/* «Поділитися» — под покупкой, как на десктопе. */}
+          <ShareLinks title={title} />
           {services.map((s) => (
             <a
               key={s.title}
@@ -180,11 +188,20 @@ export default function MobileProduct({
                   style={{ boxShadow: `inset 0 -1px 0 ${LIGHT}` }}
                 >
                   <p className={`text-trim shrink-0 ${MOB_SB}`}>{r.label}</p>
-                  <p className={`text-trim text-right ${MOB_L}`}>{r.value}</p>
+                  <p className={`text-trim text-right ${MOB_L}`}>
+                    <DetailValue row={r} />
+                  </p>
                 </div>
               ))}
             </div>
           </MAccordion>
+        )}
+
+        {/* «Доставка / Оплата / Гарантія» — под характеристиками. */}
+        {!item && (
+          <div className="w-full px-[16px] pb-[40px]">
+            <BuyInfo />
+          </div>
         )}
 
         <MCta
@@ -249,6 +266,16 @@ export default function MobileProduct({
             </div>
           )}
         </MSection>
+
+        {/* «Переглянуті» внутри обёртки отзывов — см. комментарий в ProductPage. */}
+        {!item && materialId && reviews && (
+          <div className="flex w-full flex-col">
+            <div className="w-full px-[16px]">
+              <Reviews materialId={materialId} data={reviews} />
+            </div>
+            {card && <RecentlyViewed current={card} mobile />}
+          </div>
+        )}
       </div>
     </>
   );

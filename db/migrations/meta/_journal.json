@@ -43,6 +43,13 @@
       "when": 1788414607408,
       "tag": "0005_whole_cable",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796905401693,
+      "tag": "0006_reviews",
+      "breakpoints": true
     }
   ]
 }

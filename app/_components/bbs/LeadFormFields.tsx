@@ -11,9 +11,14 @@ export type LeadPreset = {
   formType: "feedback" | "sample_order" | "price_request";
   materialId?: number | null;
   message?: string;
+  /**
+   * Дописывается к сообщению при отправке, в поле не показывается
+   * (кошик: список товаров со ссылками — менеджеру в Telegram).
+   */
+  attach?: string;
 };
 
-type FieldState = "neutral" | "error" | "valid";
+export type FieldState = "neutral" | "error" | "valid";
 
 /** Рамка поля по состоянию: серая / красная / зелёная. */
 const BORDER: Record<FieldState, string> = {
@@ -27,11 +32,12 @@ const BORDER: Record<FieldState, string> = {
  * ошибке под полем (aria-describedby у поля). Строка под сообщение есть
  * всегда — форма не прыгает, когда ошибка появляется или исчезает.
  */
-function FieldBox({
+export function FieldBox({
   state,
   error,
   errorId,
   compact,
+  dense = false,
   className = "",
   children,
 }: {
@@ -39,6 +45,8 @@ function FieldBox({
   error: string | null;
   errorId: string;
   compact: boolean;
+  /** Строка ошибки только при ошибке (кошик: форма ниже, может подрасти). */
+  dense?: boolean;
   className?: string;
   children: React.ReactNode;
 }) {
@@ -55,9 +63,11 @@ function FieldBox({
           </svg>
         )}
       </label>
-      <p id={errorId} className={`h-[18px] truncate ${MOB_L} text-[14px] leading-[18px] text-red`}>
-        {state === "error" ? error : null}
-      </p>
+      {(!dense || state === "error") && (
+        <p id={errorId} className={`h-[18px] truncate ${MOB_L} text-[14px] leading-[18px] text-red`}>
+          {state === "error" ? error : null}
+        </p>
+      )}
     </div>
   );
 }
@@ -108,13 +118,25 @@ const stateOf = (shown: boolean, error: string | null): FieldState =>
 function LeadForm({
   preset,
   compact,
+  dense,
   onSent,
 }: {
   preset: LeadPreset;
   compact: boolean;
+  dense: boolean;
   onSent: () => void;
 }) {
+  // Плотная форма: поле комментария раскрывается по ссылке.
+  const [showMessage, setShowMessage] = useState(!dense);
+  const messageRef = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    if (dense && showMessage) messageRef.current?.focus();
+  }, [dense, showMessage]);
   const [state, action, pending] = useActionState<LeadState, FormData>(async (prev, form) => {
+    if (preset.attach) {
+      const own = String(form.get("message") ?? "").trim();
+      form.set("message", own ? `${own}\n\n${preset.attach}` : preset.attach);
+    }
     try {
       const next = await submitLead(prev, form);
       if (next.status === "ok") {
@@ -165,19 +187,20 @@ function LeadForm({
         setRepeat(same);
         if (same) e.preventDefault();
       }}
-      className={`flex shrink-0 flex-col items-start gap-[24px] ${compact ? "w-full" : "w-[477px]"}`}
+      className={`flex shrink-0 flex-col items-start ${dense ? "gap-[12px]" : "gap-[24px]"} ${compact ? "w-full" : "w-[477px]"}`}
     >
       <input type="hidden" name="formType" value={preset.formType} />
       {preset.materialId ? (
         <input type="hidden" name="materialId" value={preset.materialId} />
       ) : null}
-      <div className={`flex w-full flex-col items-start ${compact ? "gap-[12px]" : "gap-[16px]"}`}>
-        <div className={`flex w-full ${compact ? "flex-col gap-[12px]" : "items-start gap-[16px]"}`}>
+      <div className={`flex w-full flex-col items-start ${dense ? "gap-[8px]" : compact ? "gap-[12px]" : "gap-[16px]"}`}>
+        <div className={`flex w-full ${compact ? `flex-col ${dense ? "gap-[8px]" : "gap-[12px]"}` : "items-start gap-[16px]"}`}>
           <FieldBox
             state={nameState}
             error={errors.name}
             errorId={`${id}-name-error`}
             compact={compact}
+            dense={dense}
             className="min-w-px flex-1 self-stretch"
           >
             <span className="sr-only">Ваше ім’я</span>
@@ -204,6 +227,7 @@ function LeadForm({
             error={errors.phone}
             errorId={`${id}-phone-error`}
             compact={compact}
+            dense={dense}
             className="min-w-px flex-1 self-stretch"
           >
             <span className="sr-only">Телефон</span>
@@ -243,12 +267,14 @@ function LeadForm({
             />
           </FieldBox>
         </div>
+        {showMessage ? (
         <label
           className={`flex w-full items-start bg-white ${compact ? "h-[80px] px-[16px] py-[12px]" : "h-[96px] px-[32px] py-[16px]"}`}
           style={inset("var(--color-card-gray)")}
         >
           <span className="sr-only">Повідомлення</span>
           <textarea
+            ref={messageRef}
             name="message"
             maxLength={2000}
             value={message}
@@ -256,10 +282,22 @@ function LeadForm({
               setRepeat(false);
               setMessage(e.target.value);
             }}
-            placeholder="Повідомлення"
+            placeholder={dense ? "Коментар" : "Повідомлення"}
             className={`size-full resize-none bg-transparent ${compact ? MOB_L : MOB_SB} text-card-gray outline-none placeholder:text-card-gray`}
           />
         </label>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setShowMessage(true)}
+            className={`flex cursor-pointer items-center gap-[6px] py-[4px] ${MOB_SB} text-[14px] text-blue transition-colors ${HOVER_EASE} hover:text-red`}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden className="size-[16px]">
+              <path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            </svg>
+            Додати коментар
+          </button>
+        )}
       </div>
       {repeat ? (
         <p role="alert" className={`${MOB_SB} text-card-gray`}>
@@ -295,10 +333,13 @@ const THANKS_MS = 5000;
 export default function LeadFormFields({
   preset,
   compact = false,
+  dense = false,
   onSuccess,
 }: {
   preset: LeadPreset;
   compact?: boolean;
+  /** Плотная форма для кошика: без пустых строк под ошибки, коментар по ссылке. */
+  dense?: boolean;
   /** Заявка принята (кошик после отправки очищается). */
   onSuccess?: () => void;
 }) {
@@ -329,6 +370,7 @@ export default function LeadFormFields({
           key={round}
           preset={preset}
           compact={compact}
+          dense={dense}
           onSent={() => {
             onSuccess?.();
             setThanks(true);

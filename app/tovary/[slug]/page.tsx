@@ -1,8 +1,9 @@
 import { notFound, permanentRedirect } from "next/navigation";
 
-import { findMaterialId, findMovedProduct, getMaterial, getSimilar, materialSeo } from "@/app/_lib/catalog";
+import { getProductReviews } from "@/app/_lib/reviews-data";
+import { getProductCard, getProductFacets, type FilterKey, findMaterialId, findMovedProduct, getMaterial, getSimilar, materialSeo } from "@/app/_lib/catalog";
 import ProductPage from "@/app/_components/product/ProductPage";
-import { CATALOG_PATH, STONE_TYPES, TYPE_BRAND, TYPE_URL } from "@/app/_lib/catalog-url";
+import { CATALOG_PATH, STONE_TYPES, TYPE_BRAND, TYPE_URL, catalogHref, typeSelection } from "@/app/_lib/catalog-url";
 import { breadcrumbLd } from "@/app/_components/seo/JsonLd";
 import { OG_BASE, assetUrl, pageUrl } from "@/app/_lib/site";
 
@@ -39,7 +40,12 @@ export default async function MaterialPage({ params }: { params: Params }) {
   const { slug } = await params;
   const m = await load(slug);
   if (!m) notFound();
-  const similar = await getSimilar(m.id);
+  const [similar, reviews, card, facets] = await Promise.all([
+    getSimilar(m.id),
+    getProductReviews(m.id),
+    getProductCard(m.id),
+    getProductFacets(m.id),
+  ]);
 
   const crumb = `${(m.collection?.name ?? m.brand.name).toUpperCase()}.${m.name.toUpperCase()}`;
   // H1: «Керамограніт Laminam BLEND AVORIO 3мм 3000×1000» (SEO-аудит).
@@ -49,6 +55,15 @@ export default async function MaterialPage({ params }: { params: Params }) {
   const typeCrumb =
     stoneType && m.typeLabel ? { name: m.typeLabel, path: `${CATALOG_PATH}${TYPE_URL[stoneType]}/` } : null;
   const crumbs = ["Головна", "Каталог", ...(typeCrumb ? [typeCrumb.name] : []), crumb];
+  // Значения характеристик — ссылками на подборку каталога в пределах типа
+  // камня (как у конкурентов из аудита, лист «карта товару vs конкуренти»).
+  const inType = stoneType ? typeSelection(stoneType) : {};
+  const linksOf = (key: FilterKey) =>
+    (facets?.[key] ?? []).map((o) => ({ label: o.label, href: catalogHref({ ...inType, [key]: [o.slug] }) }));
+  // Площадь плиты из формата: 3000×1000 → 3 м².
+  const area = m.sizesMm
+    .map(({ w, h }) => `${String(Math.round((w * h) / 10_000) / 100).replace(".", ",")} м²`)
+    .join(" / ");
   const techRows = Object.entries(m.techSpecs ?? {}).map(([label, value]) => ({ label, value }));
   const seo = materialSeo(m);
   // У Laminam артикулов в данных клиента нет: импорт кладёт в поле slug
@@ -88,7 +103,26 @@ export default async function MaterialPage({ params }: { params: Params }) {
       stoneType={stoneType}
       details={[
         ...(article ? [{ label: "Артикул", value: article }] : []),
-        ...(m.designs.length ? [{ label: "Дизайн", value: m.designs.join(", ") }] : []),
+        ...(m.typeLabel
+          ? [
+              {
+                label: "Матеріал",
+                value: m.typeLabel,
+                links: stoneType ? [{ label: m.typeLabel, href: catalogHref(inType) }] : undefined,
+              },
+            ]
+          : []),
+        { label: "Бренд", value: m.brand.name },
+        ...(m.collection ? [{ label: "Колекція", value: m.collection.name, links: linksOf("collection") }] : []),
+        ...(m.country ? [{ label: "Країна-виробник", value: m.country }] : []),
+        ...(m.sizes.length ? [{ label: "Формат", value: m.sizes.join(", ") }] : []),
+        ...(area ? [{ label: "Площа плити", value: area }] : []),
+        ...(m.thicknesses.length
+          ? [{ label: "Товщина", value: m.thicknesses.join(", "), links: linksOf("thickness") }]
+          : []),
+        ...(m.surfaces.length ? [{ label: "Фактура", value: m.surfaces.join(", "), links: linksOf("surface") }] : []),
+        ...(m.designs.length ? [{ label: "Дизайн", value: m.designs.join(", "), links: linksOf("design") }] : []),
+        ...(m.colors.length ? [{ label: "Колір", value: m.colors.join(", "), links: linksOf("color") }] : []),
         {
           label: "Застосування",
           value: m.applications.map((a) => a.name).join(", ") || "—",
@@ -109,6 +143,8 @@ export default async function MaterialPage({ params }: { params: Params }) {
         href: CATALOG_PATH,
         cards: similar,
       }}
+      reviews={reviews}
+      card={card}
     />
   );
 }
