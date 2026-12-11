@@ -22,8 +22,7 @@ export const NAVIGATION = [
 export const INFORMATION = [
   { label: "Доставка та оплата", href: "/dostavka-ta-oplata/" },
   { label: "Гарантія та догляд", href: null },
-  { label: "Публічна оферта", href: null },
-  { label: "Політика конфіденційності", href: null },
+  { label: "Політика конфіденційності", href: "/polityka-konfidentsiinosti/" },
 ];
 
 function ColumnTitle({ children }: { children: React.ReactNode }) {
