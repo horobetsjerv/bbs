@@ -21,7 +21,7 @@ export const NAVIGATION = [
 // Остальных страниц пока нет — ссылки появятся вместе с ними.
 export const INFORMATION = [
   { label: "Доставка та оплата", href: "/dostavka-ta-oplata/" },
-  { label: "Гарантія та догляд", href: null },
+  { label: "Гарантія та догляд", href: "/harantiia-ta-dohliad/" },
   { label: "Політика конфіденційності", href: "/polityka-konfidentsiinosti/" },
 ];
 
