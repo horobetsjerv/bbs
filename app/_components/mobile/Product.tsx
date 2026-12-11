@@ -18,7 +18,9 @@ import { DetailValue } from "../product/ProductDetails";
 import RecentlyViewed from "../product/RecentlyViewed";
 import Reviews from "../product/Reviews";
 import MobileGallery from "./Gallery";
-import { AddToCartButton, BuyButton, ShareLinks } from "../bbs/Saved";
+import { ShareLinks } from "../bbs/Saved";
+import ProductOptions from "../product/ProductOptions";
+import ReadMore from "../product/ReadMore";
 import { ProductCover, ProjectPhotoGrid } from "../product/ProjectPhotos";
 import { MobileLandingSection } from "../catalog/LandingText";
 import {
@@ -51,28 +53,6 @@ function InfoRow({ label, value, href }: InfoRowData) {
       ) : (
         <p className={`text-trim text-right ${H4_BTN}`}>{value}</p>
       )}
-    </div>
-  );
-}
-
-/** Строка со значениями в рамках light_gray: px 16 / py 8. */
-function SpecRow({ label, values }: { label: string; values: string[] }) {
-  // В макете значение одно — справа от подписи. Несколько значений (2 размера,
-  // 3 толщины) на 375 рядом с подписью не помещаются — ставим их строкой под
-  // подписью, там они влезают в одну линию.
-  const many = values.length > 1;
-  return (
-    <div
-      className={`flex w-full gap-[16px] ${many ? "flex-col items-start gap-y-[12px]" : "items-center justify-between"}`}
-    >
-      <p className={`text-trim shrink-0 whitespace-nowrap ${MOB_L} text-ink`}>{label}</p>
-      <div className={`flex min-w-0 flex-wrap gap-[8px] ${many ? "" : "justify-end"}`}>
-        {values.map((v) => (
-          <div key={v} className="flex items-start px-[16px] py-[8px]" style={inset(LIGHT)}>
-            <p className={`text-trim whitespace-nowrap ${H4_BTN} text-ink`}>{v}</p>
-          </div>
-        ))}
-      </div>
     </div>
   );
 }
@@ -131,14 +111,18 @@ export default function MobileProduct({
             // Название — первым и крупно (SEO-аудит); бренд уже в нём.
             <MTitle as="h1">{title}</MTitle>
           )}
-          {info.map((r) => (
-            <InfoRow key={r.label} {...r} />
-          ))}
-          {specs
-            .filter((r) => r.values.length > 0)
-            .map((r) => (
-              <SpecRow key={r.label} label={r.label} values={r.values} />
-            ))}
+          {item ? (
+            info.map((r) => <InfoRow key={r.label} {...r} />)
+          ) : (
+            <ProductOptions
+              title={title}
+              image={images[0]?.thumb}
+              materialId={materialId}
+              info={info}
+              specs={specs}
+              mobile
+            />
+          )}
           {!item && tiles.length > 0 && (
             <div className="flex w-full flex-col items-start gap-[16px]">
               <p className={`text-trim whitespace-nowrap ${MOB_L} text-ink`}>Застосування</p>
@@ -152,12 +136,6 @@ export default function MobileProduct({
         </MSection>
 
         <div className="flex w-full flex-col items-start gap-[24px] px-[16px]">
-          {!item && (
-            <div className="grid w-full grid-cols-2 gap-[8px]">
-              <BuyButton item={{ title, image: images[0]?.thumb, materialId }} className="px-[12px]" />
-              <AddToCartButton item={{ title, image: images[0]?.thumb, materialId }} className="px-[12px]" />
-            </div>
-          )}
           {/* «Поділитися» — под покупкой, как на десктопе. */}
           <ShareLinks title={title} />
           {services.map((s) => (
@@ -211,7 +189,11 @@ export default function MobileProduct({
         />
 
         {/* Описание товара — над галереей фото. */}
-        {!item && description && <MobileLandingSection section={descriptionSection(description)} />}
+        {!item && description && (
+          <ReadMore limit={280} buttonClassName="mx-[16px] mb-[40px]">
+            <MobileLandingSection section={descriptionSection(description)} />
+          </ReadMore>
+        )}
 
         {/* «Доставка / Оплата / Гарантія» — под описанием, колонки одна под другой. */}
         {!item && (

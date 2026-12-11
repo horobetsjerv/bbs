@@ -18,7 +18,9 @@ import RecentlyViewed from "./RecentlyViewed";
 import Reviews from "./Reviews";
 import type { ProductReviews } from "@/app/_lib/reviews-data";
 import type { GalleryImage } from "./ProductGallery";
-import { AddToCartButton, BuyButton, ShareLinks } from "../bbs/Saved";
+import { ShareLinks } from "../bbs/Saved";
+import ProductOptions from "./ProductOptions";
+import ReadMore from "./ReadMore";
 import { ProductCover, ProjectPhotoGrid, ProjectSlider } from "./ProjectPhotos";
 import { LandingSectionView } from "../catalog/LandingText";
 import MobileProduct from "../mobile/Product";
@@ -109,40 +111,6 @@ export function UsageTile({
         {tile.label}
       </p>
     </a>
-  );
-}
-
-/**
- * Строка характеристики: название слева, значения в рамках справа.
- * В макете значение одно; у товаров из базы их бывает 2–3 — тогда рамки
- * компактнее (px 16 / py 12), чтобы строка осталась одной, как в макете.
- */
-function SpecRow({ label, values }: { label: string; values: string[] }) {
-  const many = values.length > 1;
-  return (
-    <div className="flex w-full items-start justify-between gap-[16px]">
-      {/* shrink-0: иначе подпись сжимается и text-balance из Page её переносит.
-          Подпись — на уровне первого ряда рамок (отступ = их py), а не по
-          центру, когда рамки переносятся в два ряда. */}
-      <p
-        className={`text-trim shrink-0 whitespace-nowrap ${many ? "pt-[12px]" : "pt-[16px]"} ${MOB_L} text-ink`}
-      >
-        {label}
-      </p>
-      <div className="flex min-w-0 flex-wrap justify-end gap-[8px]">
-        {values.map((v) => (
-          <div
-            key={v}
-            className={`flex items-start ${many ? "px-[16px] py-[12px]" : "px-[24px] py-[16px]"}`}
-            style={inset(LIGHT)}
-          >
-            <p className={`text-trim whitespace-nowrap ${MOB_SB} text-ink`}>
-              {v}
-            </p>
-          </div>
-        ))}
-      </div>
-    </div>
   );
 }
 
@@ -337,13 +305,20 @@ export default function ProductPage(props: ProductPageProps) {
             <div className="flex w-full flex-col items-start gap-[24px]">
               {/* items-start: колонка характеристик бывает выше галереи — фото остаётся наверху. */}
               <div className="flex w-full items-start gap-[24px]">
-                {/* Фото-заставка (клик — фото крупно), под ним «Купити» и «Додати в кошик». */}
+                {/* Фото-заставка (клик — фото крупно), под ним применения. */}
                 <div className="flex w-[548px] shrink-0 flex-col gap-[24px]">
                   <ProductCover images={images} title={title} like={{ title, materialId }} />
-                  <div className="grid grid-cols-2 gap-[16px]">
-                    <BuyButton item={{ title, image: images[0]?.thumb, materialId }} />
-                    <AddToCartButton item={{ title, image: images[0]?.thumb, materialId }} />
-                  </div>
+                  {/* Застосування — под фото (правка клиента, задача 1). */}
+                  {tiles.length > 0 && (
+                    <div className="flex w-full flex-col items-start gap-[12px]">
+                      <p className={`text-trim whitespace-nowrap ${MOB_L} text-ink`}>Застосування</p>
+                      <div className="flex w-full flex-wrap gap-[12px]">
+                        {tiles.map((slug) => (
+                          <UsageTile key={slug} slug={slug} type={stoneType} />
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 {/* Характеристики: 453px, строки «название / значение». */}
@@ -353,37 +328,13 @@ export default function ProductPage(props: ProductPageProps) {
                   <Heading level={1} className={`text-trim w-full ${H2_SB} text-ink`}>
                     {title}
                   </Heading>
-                  {info.map((r) => (
-                    <InfoRow key={r.label} label={r.label} value={r.value} />
-                  ))}
-                  {specs
-                    .filter((r) => r.values.length > 0)
-                    .map((r) => (
-                      <SpecRow key={r.label} label={r.label} values={r.values} />
-                    ))}
-
-                  <div className="flex w-full flex-col items-start gap-[8px]">
-                    <p
-                      className={`text-trim whitespace-nowrap ${MOB_L} text-ink`}
-                    >
-                      Застосування
-                    </p>
-                    {/* В макете 5 плиток растянуты по ширине (шаг ≈36px). Меньше пяти —
-                        тот же шаг слева; 6 — по ширине; 7 — перенос на вторую строку. */}
-                    <div
-                      className={`flex w-full ${
-                        tiles.length < 5
-                          ? "gap-[36px]"
-                          : tiles.length <= 6
-                            ? "justify-between"
-                            : "flex-wrap gap-[8px]"
-                      }`}
-                    >
-                      {tiles.map((slug) => (
-                        <UsageTile key={slug} slug={slug} type={stoneType} />
-                      ))}
-                    </div>
-                  </div>
+                  <ProductOptions
+                    title={title}
+                    image={images[0]?.thumb}
+                    materialId={materialId}
+                    info={info}
+                    specs={specs}
+                  />
                   <ShareLinks title={title} />
                 </div>
               </div>
@@ -409,7 +360,9 @@ export default function ProductPage(props: ProductPageProps) {
             <div className="w-full pt-[40px]" style={{ boxShadow: `inset 0 1px 0 ${LIGHT}` }}>
               {/* Длинная строка на 1120px читается тяжело — колонка ~75 знаков. */}
               <div className="max-w-[75ch]">
-                <LandingSectionView section={descriptionSection(description)} />
+                <ReadMore>
+                  <LandingSectionView section={descriptionSection(description)} />
+                </ReadMore>
               </div>
             </div>
           )}

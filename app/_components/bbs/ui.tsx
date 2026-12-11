@@ -294,9 +294,12 @@ export function PrimaryBtn({
   disabled,
   loading = false,
   onClick,
+  leadIcon,
 }: {
   children: React.ReactNode;
   icon?: string;
+  /** Иконка слева от текста вместо стрелки справа («Додати до кошика»). */
+  leadIcon?: React.ReactNode;
   /** По умолчанию: для стрелки — залитая, для остальных иконок — та же. */
   hoverIcon?: string;
   className?: string;
@@ -323,8 +326,9 @@ export function PrimaryBtn({
   } ${H4_BTN} text-white shadow-[inset_0_0_0_1px_var(--color-blue)] hover:bg-red ${className}`;
   const content = (
     <>
+      {leadIcon}
       <span className="text-trim whitespace-nowrap">{children}</span>
-      {loading ? (
+      {leadIcon && !loading ? null : loading ? (
         <svg viewBox="0 0 16 16" aria-hidden className="size-[16px] shrink-0 animate-spin motion-reduce:animate-none">
           <circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" strokeOpacity="0.3" strokeWidth="2" />
           <path d="M8 1.5A6.5 6.5 0 0 1 14.5 8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
