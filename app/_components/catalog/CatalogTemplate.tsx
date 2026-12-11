@@ -74,16 +74,18 @@ export async function catalogMetadata(
   };
 }
 
-type LinkSection = { heading: string; items: MenuLinkData[] };
+/** top — навигация над каталогом; bottom — перелинковка в конце страницы, после текстов. */
+type LinkSection = { heading: string; items: MenuLinkData[]; place: "top" | "bottom" };
 
 /**
- * Блоки ссылок над каталогом — только на «чистой» подборке, без добавленных фильтров.
- * - Страница типа (/kataloh/keramogranit/): подборки «за призначенням» (как
- *   меню «Каталог» шапки), по дизайну и по цвету.
+ * Блоки ссылок подборки — только на «чистой» подборке, без добавленных фильтров.
+ * - Страница типа (/kataloh/keramogranit/): «за призначенням» (как меню
+ *   «Каталог» шапки) — над каталогом; по дизайну и по цвету — в конце страницы.
  * - Подборка «призначення + тип» (/kataloh/stilnytsi-z-keramogranitu/): другие
- *   подборки этого типа «за призначенням» (кроме текущей), по дизайну и по цвету.
- * - «Стільниці» (/kataloh/stilnytsi-zi-shtuchnoho-kameniu/): стільниці по материалу.
- * Перелинковка — таблица «[BBS] Перелінковка», пп. 1–4.
+ *   подборки этого типа «за призначенням» (кроме текущей), по дизайну и по
+ *   цвету — все в конце страницы.
+ * - «Стільниці» и «Підвіконня» (/kataloh/…-zi-shtuchnoho-kameniu/): изделия по материалу — над каталогом.
+ * Перелинковка — таблица «[BBS] Перелінковка», пп. 1–4; что наверху, что внизу — правка клиента.
  */
 function catalogLinks(
   landing: string | undefined,
@@ -91,9 +93,14 @@ function catalogLinks(
   preset: Partial<Selected> | undefined,
 ): LinkSection[] {
   if (!landing) return [];
-  if (landing === "stilnytsi-zi-shtuchnoho-kameniu") {
-    const v = VYROBY_MENU[0];
-    return landingPath(selected) === v.href ? [{ heading: "Стільниці за матеріалом", items: v.items }] : [];
+  // Хабы изделий: «Стільниці» и «Підвіконня» — подборки по материалу над каталогом.
+  const hub = VYROBY_MENU.find(
+    (v) => v.href === landingHref(landing) && ["Стільниці", "Підвіконня"].includes(v.title),
+  );
+  if (hub) {
+    return landingPath(selected) === hub.href
+      ? [{ heading: `${hub.title} за матеріалом`, items: hub.items, place: "top" }]
+      : [];
   }
   const here = landingHref(landing);
   const type = CATALOG_MENU.find((s) => here === s.href || s.items.some((i) => i.href === here));
@@ -102,15 +109,17 @@ function catalogLinks(
   if (!pure) return [];
   const designs = DESIGN_LINKS[type.key];
   const colors = COLOR_LINKS[type.key];
+  // На странице типа «за призначенням» — навигация, остаётся наверху.
+  const purposePlace = here === type.href ? "top" : "bottom";
   return [
-    { heading: `${type.title} за призначенням`, items: type.items.filter((i) => i.href !== here) },
+    { heading: `${type.title} за призначенням`, items: type.items.filter((i) => i.href !== here), place: purposePlace },
     // Одна подборка дизайна (кварц) отдельным блоком не выглядит — вместе с цветами.
     ...(designs.length > 1
       ? [
-          { heading: `${type.title} за дизайном`, items: designs },
-          { heading: `${type.title} за кольором`, items: colors },
+          { heading: `${type.title} за дизайном`, items: designs, place: "bottom" as const },
+          { heading: `${type.title} за кольором`, items: colors, place: "bottom" as const },
         ]
-      : [{ heading: `${type.title} за дизайном і кольором`, items: [...designs, ...colors] }]),
+      : [{ heading: `${type.title} за дизайном і кольором`, items: [...designs, ...colors], place: "bottom" as const }]),
   ];
 }
 
@@ -185,7 +194,9 @@ export default async function CatalogTemplate({
   // Мобильные крошки не переносятся (MHero): промежуточного родителя
   // подборки не показываем, только её название — как было до него.
   const mobileCrumbs = [...breadcrumb, ...seo.crumbs.slice(-1).map((c) => c.name)];
-  const links = catalogLinks(landing, query.selected, preset);
+  const allLinks = catalogLinks(landing, query.selected, preset);
+  const links = allLinks.filter((l) => l.place === "top");
+  const bottomLinks = allLinks.filter((l) => l.place === "bottom");
   const mobile = (
     <>
       <MHero breadcrumb={mobileCrumbs} bg={heroOverlay ? "bbs" : "laminam"}>
@@ -204,6 +215,13 @@ export default async function CatalogTemplate({
       ))}
       <MobileCatalogBrowser bbs={bbs} sort={query.sort} {...mobileCatalog} />
       {text && <MobileCatalogLandingText text={text} />}
+      {bottomLinks.length > 0 && (
+        <div className="flex w-full flex-col pb-[40px]">
+          {bottomLinks.map((l) => (
+            <MobileSubcategoryLinks key={l.heading} section={l} />
+          ))}
+        </div>
+      )}
     </>
   );
   return (
@@ -254,6 +272,14 @@ export default async function CatalogTemplate({
       </div>
 
       {text && <CatalogLandingText text={text} />}
+      {/* Перелинковка — в конце страницы, после текстов и FAQ. */}
+      {bottomLinks.length > 0 && (
+        <div className="mt-[80px] flex w-[1120px] flex-col items-start gap-[32px]">
+          {bottomLinks.map((l) => (
+            <SubcategoryLinks key={l.heading} section={l} />
+          ))}
+        </div>
+      )}
     </Page>
   );
 }
